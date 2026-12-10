@@ -19,7 +19,8 @@
 #include <stack>
 
 #include "util.h"       // NOLINT [build/include_subdir]
-#include "binom.h"  // NOLINT [build/include_subdir]
+#include "binom.h"      // NOLINT [build/include_subdir]
+#include "ltable_traversal.h"  // NOLINT [build/include_subdir]
 
 using edge   = std::vector< std::array< size_t, 2 >>;
 
@@ -53,13 +54,13 @@ struct LRSizes {
                  static_cast<int>(e[ind][1]) - n_ - 1 };
 
       if (ind < 0 || ind >= static_cast<int>(el.size())) {
-        throw "ind out of range el";
+        throw std::runtime_error("ind out of range el");
       }
 
       double W = use_branch_length ? el[ind] : 1.0;
 
       if (curRow[1] >= static_cast<int>(Tab.size())) {
-        throw "curRow[1] out of range Tab";
+        throw std::runtime_error("curRow[1] out of range Tab");
       }
 
       double new_val = W;
@@ -79,7 +80,7 @@ struct LRSizes {
 
       int x = curRow[0];
       if (x < 0 || x >= static_cast<int>(Tab.size())) {
-        throw "curRow[0] out of range Tab";
+        throw std::runtime_error("curRow[0] out of range Tab");
       }
 
       Tab[x].push_back(new_val);
@@ -178,13 +179,13 @@ double sum_weighed_heights(const edge& e,
     auto curRow = e[ind];
 
     if (curRow[1] - 1 < 0 || curRow[1] - 1 > Tab.size()) {
-      throw "curRow[1] in weighed_heights out of range";
+      throw std::runtime_error("curRow[1] in weighed_heights out of range");
     }
     if (curRow[0] - 1 < 0 || curRow[0] - 1 > Tab.size()) {
-      throw "curRow[0] in weighed_heights out of range";
+      throw std::runtime_error("curRow[0] in weighed_heights out of range");
     }
     if (ind < 0 || ind >= static_cast<int>(el.size())) {
-      throw "ind out of range in weighed_heights";
+      throw std::runtime_error("ind out of range in weighed_heights");
     }
 
     Tab[curRow[1] - 1] = el[ind] + Tab[curRow[0] - 1];
@@ -209,7 +210,7 @@ double min_farness(const edge& local_edge,
   std::vector<double> farness(N);
 
   if (n >= farness.size()) {
-    throw "n >= farness.size()";
+    throw std::runtime_error("n >= farness.size()");
   }
 
   if (weight) {
@@ -224,7 +225,7 @@ double min_farness(const edge& local_edge,
 
     if (kid > n) {
       if (kid - n - 1 < 0 || kid - n - 1 >= sizes.size()) {
-        throw "kid - n - 1 outside range";
+        throw std::runtime_error("kid - n - 1 outside range");
       }
     }
 
@@ -233,10 +234,10 @@ double min_farness(const edge& local_edge,
     double W = weight ? el[ind] : 1.0;
 
     if (kid - 1 < 0 || kid - 1 >= farness.size()) {
-      throw "kid outside range";
+      throw std::runtime_error("kid outside range");
     }
     if (curRow[0] - 1 < 0 || curRow[0] - 1 >= farness.size()) {
-      throw "curRow outside range";
+      throw std::runtime_error("curRow outside range");
     }
 
     farness[kid - 1] = farness[curRow[0] - 1] + (N - 2 * subSize) * W;
@@ -305,149 +306,41 @@ double diameter(const edge& e,
 
 
 // LTABLE associated code
-class LRsizes {
- public:
-  explicit LRsizes(const ltable& l_in) : ltable_(l_in) {
-    extant_tips = std::vector<int>(l_in.size(), 2);
-    dist_to_tips = std::vector<double>(l_in.size(), 0.0);
-    num_tips = get_num_tips();
-  }
-
-  std::vector<std::array<double, 2>> collect_stat_noW() {
-    std::vector<std::array<double, 2>> stat;
-    while (true) {
-      auto j = get_min_index();
-      auto parent = ltable_[j][1];
-      if (parent == 0) {  // we hit the root!
-        j++;
-        parent = ltable_[j][1];
-      }
-      auto j_parent = index_of_parent(parent);
-      if (j_parent < 0) {
-        throw "out of bounds";
-      }
-
-      int L = extant_tips[j];
-      int R = extant_tips[j_parent];
-      extant_tips[j_parent] = L + R;
-      remove_from_dataset(j);
-
-      stat.push_back({L-1.0, R-1.0});
-
-      if (ltable_.size() == 1) break;
-    }
-    return stat;
-  }
-
-  std::vector<std::array<double, 2>> collect_diameter_noW() {
-    std::vector<std::array<double, 2>> stat;
-    std::vector<int> depth_tips(ltable_.size(), 1);
-    while (true) {
-      auto j = get_min_index();
-      auto parent = ltable_[j][1];
-      if (parent == 0) {    // we hit the root!
-        j++;
-        parent = ltable_[j][1];
-      }
-      auto j_parent = index_of_parent(parent);
-
-      int L = depth_tips[j];
-      int R = depth_tips[j_parent];
-      depth_tips[j_parent] = 1 + std::max(L, R);
-      remove_from_dataset(j);
-
-      stat.push_back({static_cast<double>(L), static_cast<double>(R)});
-
-      if (ltable_.size() == 1) break;
-    }
-    return stat;
-  }
-
-  std::vector<std::array<double, 2>> collect_diameter_W() {
-    std::vector<std::array<double, 2>> stat(ltable_.size() - 1);
-    for (size_t i = 1; i < ltable_.size(); ++i) {
-      stat[i - 1] = {ltable_[i][0], ltable_[i][0]};
-    }
-    return stat;
-  }
-
-  int index_of_parent(int parent) {
-    int index = 0;
-    bool found = false;
-    for (; index < static_cast<int>(ltable_.size()); ++index) {
-      if (ltable_[index][2] == parent) {
-        found = true;
-        break;
-      }
-    }
-    if (!found) index = -1;
-    return index;
-  }
-
-  size_t get_min_index() {
-    auto min_val = std::min_element(ltable_.begin(), ltable_.end(),
-                                    [&](const auto& a, const auto& b) {
-                                      return a[0] < b[0];
-                                    });
-    return std::distance(ltable_.begin(), min_val);
-  }
-
-
-  void remove_from_dataset(size_t index) {
-    std::swap(extant_tips[index], extant_tips.back());
-    extant_tips.pop_back();
-    std::swap(ltable_[index], ltable_.back());
-    ltable_.pop_back();
-  }
-
-  size_t get_num_tips() {
-    return ltable_.size();
-  }
-
-  ltable ltable_;
-  std::vector< int > extant_tips;
-  std::vector<double> dist_to_tips;
-  std::vector<int> depth_tips;
-  size_t num_tips;
-};
-
 double max_betweenness_ltable(const ltable& ltab_) {
-  LRsizes left_right(ltab_);
-  auto sub_tree_sizes = left_right.collect_stat_noW();
+  ltable_node_traversal trav(ltab_);        // init=2, merge=sum
+  std::vector<std::array<double, 2>> pairs;
+  pairs.reserve(ltab_.size() - 2);
+  trav.traverse([&](int L, int R) {
+    pairs.push_back({L - 1.0, R - 1.0});
+  });
 
-  std::vector<double> q(sub_tree_sizes.size());
-  size_t cnt = 0;
-  for (const auto& i : sub_tree_sizes) {
-    q[cnt] = i[0] + i[1];
-    cnt++;
-  }
+  std::vector<double> q(pairs.size());
+  for (size_t i = 0; i < pairs.size(); ++i)
+    q[i] = pairs[i][0] + pairs[i][1];
   auto n = q.size();
-
-  double max_betweenness = -1.0;
-  for (size_t i = 0; i < sub_tree_sizes.size(); ++i) {
-    auto local_b = sub_tree_sizes[i][0] * sub_tree_sizes[i][1] +
-      q[i] * (2 * n - q[i]);
-    if (local_b > max_betweenness) max_betweenness = local_b;
+  double max_b = -1.0;
+  for (size_t i = 0; i < pairs.size(); ++i) {
+    auto local_b = pairs[i][0] * pairs[i][1] + q[i] * (2 * n - q[i]);
+    if (local_b > max_b) max_b = local_b;
   }
-  return max_betweenness;
+  return max_b;
 }
 
 double diameter_ltable(const ltable& ltab_,
                        bool weight) {
-  LRsizes left_right(ltab_);
-
-  std::vector< std::array<double, 2 >> depths;
-
-  if (weight) {
-    depths = left_right.collect_diameter_W();
-  } else {
-    depths = left_right.collect_diameter_noW();
-  }
-
   double diam = 0.0;
-  for (const auto& i : depths) {
-    auto local_depth = i[0] + i[1];
-    if (local_depth > diam) diam = local_depth;
+  if (weight) {
+    // Weighted: branch length = branching time (col 0). Already O(n), unchanged.
+    for (size_t i = 1; i < ltab_.size(); ++i) {
+      double d = 2.0 * ltab_[i][0];
+      if (d > diam) diam = d;
+    }
+  } else {
+    ltable_depth_traversal trav(ltab_);     // init=1, merge=1+max
+    trav.traverse([&](int L, int R) {
+      double d = static_cast<double>(L + R);
+      if (d > diam) diam = d;
+    });
   }
   return diam;
 }

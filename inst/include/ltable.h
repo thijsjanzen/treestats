@@ -77,7 +77,7 @@ class stat {
     if (start_index != static_cast<int>(ltable_.size())) {
       return find_parent(ltable_, focal_id, ltable_.size());
     } else {
-      throw "out of bounds";
+      throw std::runtime_error("out of bounds");
     }
   }
 

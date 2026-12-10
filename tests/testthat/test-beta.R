@@ -67,7 +67,7 @@ test_that("polytomies", {
 test_that("abuse", {
   focal_tree <- ape::rphylo(n = 10, birth = 1, death = 0)
 
-  testthat::expect_output(
+  testthat::expect_error(
     treestats::beta_statistic(phy = focal_tree, algorithm = "none"),
     "no algorithm chosen")
 

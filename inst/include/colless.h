@@ -19,6 +19,7 @@
 
 #include "binom.h"       // NOLINT [build/include_subdir]
 #include "phylotree.h"   // NOLINT [build/include_subdir]
+#include "ltable_traversal.h"  // NOLINT [build/include_subdir]
 
 double calc_colless(int L, int R) {
   return std::abs(L - R);
@@ -203,222 +204,65 @@ class colless_tree {
 
 class colless_stat_ltable {
  public:
-  explicit colless_stat_ltable(const ltable& l_in) : ltable_(l_in) {
-    extant_tips = std::vector<int>(l_in.size(), 1);
-    num_tips = get_num_tips();
+  explicit colless_stat_ltable(const ltable& l_in) :
+    ltable_trav_(l_in),
+    num_tips_(ltable_trav_.size()){
   }
 
-  double collect_stat(double (*calculation)(int, int)) {
-    double stat = 0.0;
-    while (true) {
-      auto j = get_min_index();
-      auto parent = ltable_[j][1];
-      if (parent == 0) {  // we hit the root!
-        j++;
-        parent = ltable_[j][1];
-      }
-      auto j_parent = index_of_parent(parent);
+  size_t colless() { return ltable_trav_.collect_stat(&calc_colless); }
+  size_t colless_quad() { return ltable_trav_.collect_stat(&calc_colless_quad); }
+  size_t rogers() { return ltable_trav_.collect_stat(&calc_rogers); }
+  size_t count_pitchforks() { return ltable_trav_.collect_stat(&calc_pitchforks); }
+  double count_IL() { return ltable_trav_.collect_stat(&calc_ILnumber); }
+  double count_rquartet() {  return ltable_trav_.collect_stat(&calc_rquartet); }
+  double count_stairs() { return ltable_trav_.collect_stat(&calc_stairs) / (num_tips_ - 1); }
+  double count_stairs2() { return ltable_trav_.collect_stat(&calc_stairs2) / (num_tips_ - 1); }
 
-      int L = extant_tips[j];
-      int R = extant_tips[j_parent];
-      extant_tips[j_parent] = L + R;
-      remove_from_dataset(j);
-
-      stat += calculation(L, R);
-
-      if (ltable_.size() == 1) break;
-    }
-    return stat;
-  }
-
-  size_t colless() {
-    return collect_stat(&calc_colless);
-  }
-
-  size_t colless_quad() {
-    return collect_stat(&calc_colless_quad);
-  }
 
   double ew_colless() {
-    int N = ltable_.size();
-    if (N <= 2) return 0;
-    double ew_colless_stat = collect_stat(&calc_ew_colless);
-    return ew_colless_stat * 1.0 / (N - 2);
+    if (num_tips_ <= 2) return 0;
+    return ltable_trav_.collect_stat(&calc_ew_colless) / (num_tips_ - 2);
   }
-
-  size_t rogers() {
-    size_t rogers_stat = collect_stat(&calc_rogers);
-    return rogers_stat;
-  }
-
-  size_t count_pitchforks() {
-    return collect_stat(&calc_pitchforks);
-  }
-
-  double count_stairs() {
-    size_t N = ltable_.size();
-    size_t num_s = collect_stat(&calc_stairs);
-    return num_s * 1.0 / (N - 1);
-  }
-
-  double count_stairs2() {
-    size_t N = ltable_.size();
-    double num_s = collect_stat(&calc_stairs2);
-    return num_s * 1.0 / (N - 1);
-  }
-
-  double count_IL() {
-    return collect_stat(&calc_ILnumber);
-  }
-
-  double count_rquartet() {
-    return collect_stat(&calc_rquartet);
-  }
-
   double collect_I() {
-    double s_i_val = 0.0;
-    int cnt = 0;
-    while (true) {
-      auto j = get_min_index();
-      auto parent = ltable_[j][1];
-      if (parent == 0) {  // we hit the root!
-        j++;
-        parent = ltable_[j][1];
-      }
-      auto j_parent = index_of_parent(parent);
-
-      int L = extant_tips[j];
-      int R = extant_tips[j_parent];
-
-      int L_R = L + R;
-      s_i_val += calc_I(L, R);
-      if (L_R > 3) cnt++;
-
-      extant_tips[j_parent] = L + R;
-      remove_from_dataset(j);
-
-      if (ltable_.size() == 1) break;
-    }
-    return s_i_val * 1.0 / cnt;
+    double s = 0.0; int cnt = 0;
+    ltable_trav_.traverse([&](int L, int R) {
+      s += calc_I(L, R);
+      if (L + R > 3) cnt++;
+    });
+    return s / cnt;
   }
 
   double collect_j_one() {
-    double stat = 0.0;
-    double sum_nj = 0.0;
-    while (true) {
-      auto j = get_min_index();
-      auto parent = ltable_[j][1];
-      if (parent == 0) {  // we hit the root!
-        j++;
-        parent = ltable_[j][1];
-      }
-      auto j_parent = index_of_parent(parent);
-
-      int L = extant_tips[j];
-      int R = extant_tips[j_parent];
-      extant_tips[j_parent] = L + R;
-      remove_from_dataset(j);
-
-      double l_r = L + R;
-      sum_nj += l_r;
-      stat += calc_j_one(L, R);
-
-      if (ltable_.size() == 1) break;
-    }
-    stat *= 1.0 / (sum_nj * std::log(2));
-    return stat;
+    double s = 0.0, nj = 0.0;
+    ltable_trav_.traverse([&](int L, int R) {
+      s  += calc_j_one(L, R);
+      nj += L + R;
+    });
+    return s / (nj * std::log(2));
   }
 
   double calc_double_cherries() {
-    double stat = 0.0;
-    while (true) {
-      auto j = get_min_index();
-      auto parent = ltable_[j][1];
-      if (parent == 0) {  // we hit the root!
-        j++;
-        parent = ltable_[j][1];
-      }
-      auto j_parent = index_of_parent(parent);
-
-      int L = extant_tips[j];
-      int R = extant_tips[j_parent];
-      extant_tips[j_parent] = L + R;
-      remove_from_dataset(j);
-
-      if (L == 2 && R == 2) stat++;
-
-      if (ltable_.size() == 1) break;
-    }
-    return stat;
+    double n = 0.0;
+    ltable_trav_.traverse([&](int L, int R) { if (L == 2 && R == 2) n++; });
+    return n;
   }
 
   double calc_four_prong() {
-    double stat = 0.0;
-    while (true) {
-      auto j = get_min_index();
-      auto parent = ltable_[j][1];
-      if (parent == 0) {  // we hit the root!
-        j++;
-        parent = ltable_[j][1];
-      }
-      auto j_parent = index_of_parent(parent);
-
-      int L = extant_tips[j];
-      int R = extant_tips[j_parent];
-      extant_tips[j_parent] = L + R;
-      remove_from_dataset(j);
-
-      if (L == 3 && R == 1) stat++;
-      if (L == 1 && R == 3) stat++;
-
-      if (ltable_.size() == 1) break;
-    }
-    return stat;
+    double n = 0.0;
+    ltable_trav_.traverse([&](int L, int R) {
+      if ((L == 1 && R == 3) || (L == 3 && R == 1)) n++;
+    });
+    return n;
   }
 
   size_t size() {
-    return num_tips;
+    return num_tips_;
   }
 
 
  private:
-  size_t get_min_index() {
-    auto min_val = std::min_element(ltable_.begin(), ltable_.end(),
-                                    [&](const auto& a, const auto& b) {
-                                      return a[0] < b[0];
-                                    });
-    return std::distance(ltable_.begin(), min_val);
-  }
-
-  size_t index_of_parent(int parent) {
-    size_t index = 0;
-    bool found = false;
-    for (; index < ltable_.size(); ++index) {
-      if (ltable_[index][2] == parent) {
-        found = true;
-        break;
-      }
-    }
-    if (!found) {
-      throw "can't find parent\n";
-    }
-    return index;
-  }
-
-  void remove_from_dataset(size_t index) {
-    std::swap(extant_tips[index], extant_tips.back());
-    extant_tips.pop_back();
-    std::swap(ltable_[index], ltable_.back());
-    ltable_.pop_back();
-  }
-
-  size_t get_num_tips() {
-    return ltable_.size();
-  }
-
-  ltable ltable_;
-  std::vector< int > extant_tips;
-  size_t num_tips;
+  ltable_tip_traversal ltable_trav_;
+  size_t num_tips_;
 };
 
 

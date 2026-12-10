@@ -220,7 +220,7 @@ struct node_poly {
 
   double calc_root_imbalance() {
     // this can not happe, but just to be sure:
-    if (daughters.size() != 2) throw "root is not binary";
+    if (daughters.size() != 2) throw std::runtime_error("root is not binary");
 
     int L = daughters[0]->num_extant_tips;
 

@@ -97,7 +97,7 @@ class betastat {
         }
       }
     } else {
-      throw "can't find matches";
+      throw std::runtime_error("can't find matches");
     }
 
     int s = 0;
@@ -189,7 +189,7 @@ class betastat {
         return i;
       }
     }
-    throw "can't find species in ltable\n";
+    throw std::runtime_error("can't find species in ltable");
     return -1;
   }
 
@@ -304,7 +304,7 @@ double calc_beta(const T& edge,
   }
 
   if (!algo_set) {
-     throw "no algorithm chosen";
+     throw std::runtime_error("no algorithm chosen");
   }
 
   double llim[1] = {static_cast<double>(lower_lim)};
