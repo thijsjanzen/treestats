@@ -11,6 +11,7 @@
 //
 #pragma once
 #include <vector>
+#include "util.h"
 
 template <typename NODE>
 using phylo_tree_t = std::vector<NODE>;
@@ -19,10 +20,7 @@ using phylo_tree_t = std::vector<NODE>;
 template <typename NODE,
           bool FULL_TREE>
 auto make_phylo_tree(const std::vector<int>& tree_edge) {
-  int root_no = tree_edge[0];
-  for (size_t i = 2; i < tree_edge.size(); i+=2) {
-    if (tree_edge[i] < root_no) root_no = tree_edge[i];
-  }
+  int root_no = find_root_no(tree_edge);
 
   int tree_size = tree_edge.size() / 2 - root_no + 2;
 

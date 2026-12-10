@@ -185,7 +185,8 @@ void rebase_ltable(ltable* ltab) {
 
     cnt++;
     if (cnt > 3 && all_identical(prev_main_attractor)) {
-      throw std::runtime_error("Stuck in endless loop, possibly due to polytomies");
+      throw
+        std::runtime_error("Stuck in endless loop, possibly due to polytomies");
     }
   }
 

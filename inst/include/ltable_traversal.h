@@ -44,7 +44,7 @@ struct merge_max {
 
 template <int INIT, typename MERGE>
 class ltable_traversal {
-public:
+ public:
   explicit ltable_traversal(const ltable& l)
     : ltable_(l), state_(l.size(), INIT) {
     verify_ltable();
@@ -82,7 +82,7 @@ public:
 
   std::size_t size() const { return ltable_.size(); }
 
-private:
+ private:
   const ltable& ltable_;     // non-owning — no copy, no mutation
   std::vector<int> state_;   // working array, reset before each traverse
 };

@@ -133,22 +133,19 @@ double calc_gamma_ltable_cpp(const Rcpp::NumericMatrix& ltab_in) {
   return calc_gamma(brts);
 }
 
+void prepare_brts_for_nltt(std::vector<double>& brts) {
+  std::sort(brts.begin(), brts.end(), std::greater<double>());
+  for (auto& t : brts) t *= -1;
+  brts.push_back(0.0);
+}
 
 // [[Rcpp::export]]
 double calc_nltt_cpp(const Rcpp::List& phy1,
                      const Rcpp::List& phy2) {
   std::vector<double> brts_one = branching_times_cpp(phy1);
   std::vector<double> brts_two = branching_times_cpp(phy2);
-  std::sort(brts_one.begin(), brts_one.end(), std::greater<double>());
-  std::sort(brts_two.begin(), brts_two.end(), std::greater<double>());
-  for (auto& i : brts_one) {
-    i *= -1;
-  }
-  for (auto& i : brts_two) {
-    i *= -1;
-  }
-  brts_one.push_back(0.0);
-  brts_two.push_back(0.0);
+  prepare_brts_for_nltt(brts_one);
+  prepare_brts_for_nltt(brts_two);
   auto nltt = calc_nltt(brts_one, brts_two);
   return nltt;
 }
@@ -159,16 +156,8 @@ double calc_nltt_ltable_cpp(const Rcpp::NumericMatrix& ltab1,
                             const Rcpp::NumericMatrix& ltab2) {
   auto brts_one = branching_times_ltable_cpp(ltab1);
   auto brts_two = branching_times_ltable_cpp(ltab2);
-  std::sort(brts_one.begin(), brts_one.end(), std::greater<double>());
-  std::sort(brts_two.begin(), brts_two.end(), std::greater<double>());
-  for (auto& i : brts_one) {
-    i *= -1;
-  }
-  for (auto& i : brts_two) {
-    i *= -1;
-  }
-  brts_one.push_back(0.0);
-  brts_two.push_back(0.0);
+  prepare_brts_for_nltt(brts_one);
+  prepare_brts_for_nltt(brts_two);
   auto nltt = calc_nltt(brts_one, brts_two);
   return nltt;
 }

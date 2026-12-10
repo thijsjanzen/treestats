@@ -149,3 +149,11 @@ inline double harmonic2(const size_t n) {
   return s;
 }
 
+inline int find_root_no(const std::vector<int>& tree_edge) {
+  int root_no = tree_edge[0];
+  for (size_t i = 2; i < tree_edge.size(); i += 2) {
+    if (tree_edge[i] < root_no) root_no = tree_edge[i];
+  }
+  return root_no;
+}
+

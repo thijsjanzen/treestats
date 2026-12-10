@@ -330,7 +330,8 @@ double diameter_ltable(const ltable& ltab_,
                        bool weight) {
   double diam = 0.0;
   if (weight) {
-    // Weighted: branch length = branching time (col 0). Already O(n), unchanged.
+    // Weighted: branch length = branching time (col 0).
+    // Already O(n), unchanged.
     for (size_t i = 1; i < ltab_.size(); ++i) {
       double d = 2.0 * ltab_[i][0];
       if (d > diam) diam = d;

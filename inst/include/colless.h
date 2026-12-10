@@ -209,15 +209,14 @@ class colless_stat_ltable {
     num_tips_(ltable_trav_.size()){
   }
 
-  size_t colless() { return ltable_trav_.collect_stat(&calc_colless); }
-  size_t colless_quad() { return ltable_trav_.collect_stat(&calc_colless_quad); }
-  size_t rogers() { return ltable_trav_.collect_stat(&calc_rogers); }
-  size_t count_pitchforks() { return ltable_trav_.collect_stat(&calc_pitchforks); }
-  double count_IL() { return ltable_trav_.collect_stat(&calc_ILnumber); }
-  double count_rquartet() {  return ltable_trav_.collect_stat(&calc_rquartet); }
-  double count_stairs() { return ltable_trav_.collect_stat(&calc_stairs) / (num_tips_ - 1); }
-  double count_stairs2() { return ltable_trav_.collect_stat(&calc_stairs2) / (num_tips_ - 1); }
-
+  size_t colless() {          return ltable_trav_.collect_stat(&calc_colless); }                    // NOLINT
+  size_t colless_quad() {     return ltable_trav_.collect_stat(&calc_colless_quad); }               // NOLINT
+  size_t rogers() {           return ltable_trav_.collect_stat(&calc_rogers); }                     // NOLINT
+  size_t count_pitchforks() { return ltable_trav_.collect_stat(&calc_pitchforks); }                 // NOLINT
+  double count_IL() {         return ltable_trav_.collect_stat(&calc_ILnumber); }                   // NOLINT
+  double count_rquartet() {   return ltable_trav_.collect_stat(&calc_rquartet); }                   // NOLINT
+  double count_stairs() {     return ltable_trav_.collect_stat(&calc_stairs)  / (num_tips_ - 1); }   // NOLINT
+  double count_stairs2() {    return ltable_trav_.collect_stat(&calc_stairs2) / (num_tips_ - 1); }  // NOLINT
 
   double ew_colless() {
     if (num_tips_ <= 2) return 0;

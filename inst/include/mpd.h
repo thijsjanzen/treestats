@@ -11,6 +11,7 @@
 
 #pragma once
 #include <vector>
+#include "util.h"
 
 namespace mpd_tree {
 
@@ -54,10 +55,7 @@ class phylo_tree {
   explicit phylo_tree(const std::vector< int >& tree_edge,
                       const std::vector<double>& edge_length) {
     // int root_no = 2 + static_cast<int>(0.25 * tree_edge.size());
-    int root_no = tree_edge[0];
-    for (size_t i = 2; i < tree_edge.size(); i+=2) {
-      if (tree_edge[i] < root_no) root_no = tree_edge[i];
-    }
+    int root_no = find_root_no(tree_edge);
 
     tree_size = root_no - 1;
 
@@ -146,11 +144,9 @@ class phylo_path_tree {
   explicit phylo_path_tree(const std::vector< int >& tree_edge,
                            const std::vector<double>& edge_length,
                            bool add_one) {
-    // int root_no = 2 + static_cast<int>(0.25 * tree_edge.size());
-    root_no = tree_edge[0];
+    root_no = find_root_no(tree_edge);
     max_node_no = tree_edge[0];
     for (size_t i = 2; i < tree_edge.size(); i+=2) {
-      if (tree_edge[i] < root_no) root_no = tree_edge[i];
       if (tree_edge[i] > max_node_no) max_node_no = tree_edge[i];
     }
 
