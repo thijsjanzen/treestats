@@ -405,3 +405,7 @@ calc_max_clade_basis_ltable_cpp <- function(ltab_in, normalize) {
     .Call('_treestats_calc_max_clade_basis_ltable_cpp', PACKAGE = 'treestats', ltab_in, normalize)
 }
 
+calc_c_k_dist_cpp <- function(tree_edge) {
+    .Call('_treestats_calc_c_k_dist_cpp', PACKAGE = 'treestats', tree_edge)
+}
+

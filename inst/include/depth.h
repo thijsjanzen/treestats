@@ -260,6 +260,7 @@ struct tree_base {
   virtual double root_imbalance() = 0;
   virtual double calc_b2() = 0;
   virtual double calc_max_clade_basis() = 0;
+  virtual std::vector<size_t> calc_c_k_spectrum() = 0;
 };
 
 enum used_for {depth, b1, sackin};
@@ -387,6 +388,15 @@ class depth_tree : public tree_base {
       s += 1.0 / (k * (k + 1));
     }
     return s;
+  }
+
+  std::vector<size_t> calc_c_k_spectrum() override {
+    std::vector<size_t> c_k(tree[root_no].num_extant_tips, 0);
+    for (size_t i = root_no + 1; i < tree.size(); ++i) {
+      auto k = tree[i].num_extant_tips;
+      c_k[k]++;
+    }
+    return c_k;
   }
 
   size_t count_pitchforks() override {

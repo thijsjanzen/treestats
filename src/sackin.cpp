@@ -197,3 +197,12 @@ double calc_max_clade_basis_ltable_cpp(const Rcpp::NumericMatrix& ltab_in,
   }
   return output;
 }
+
+
+
+// [[Rcpp::export]]
+std::vector<size_t> calc_c_k_dist_cpp(const std::vector<int>& tree_edge) {
+  auto sackin_tree = depth::create_depth_tree(tree_edge,
+                                              depth::used_for::sackin);
+  return sackin_tree->calc_c_k_spectrum();
+}

@@ -1112,6 +1112,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// calc_c_k_dist_cpp
+std::vector<size_t> calc_c_k_dist_cpp(const std::vector<int>& tree_edge);
+RcppExport SEXP _treestats_calc_c_k_dist_cpp(SEXP tree_edgeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::vector<int>& >::type tree_edge(tree_edgeSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_c_k_dist_cpp(tree_edge));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_beta_cpp", (DL_FUNC) &_treestats_calc_beta_cpp, 5},
@@ -1209,6 +1220,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_pitchforks_cpp", (DL_FUNC) &_treestats_pitchforks_cpp, 1},
     {"_treestats_calc_max_clade_basis_cpp", (DL_FUNC) &_treestats_calc_max_clade_basis_cpp, 2},
     {"_treestats_calc_max_clade_basis_ltable_cpp", (DL_FUNC) &_treestats_calc_max_clade_basis_ltable_cpp, 2},
+    {"_treestats_calc_c_k_dist_cpp", (DL_FUNC) &_treestats_calc_c_k_dist_cpp, 1},
     {NULL, NULL, 0}
 };
 
