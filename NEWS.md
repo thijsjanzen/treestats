@@ -1,5 +1,8 @@
+# Version 1.73.15
+- Added the weighted l1 statistic.
+
 # Version 1.72.15
-- Added the C_k spectrum function, related to the max_clade_basis statistic
+- Added the c_k spectrum function, related to the max_clade_basis statistic
 
 # Version 1.72.14
 - Added the max_clade_basis statistic, following equation 7.2 from Bauman &
