@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 1.72.15
+
+- Added the C_k spectrum function, related to the max_clade_basis
+  statistic
+
 ## Version 1.72.14
 
 - Added the max_clade_basis statistic, following equation 7.2 from

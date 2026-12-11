@@ -22,6 +22,8 @@
   : Blum index of (im)balance.
 - [`branching_times()`](https://thijsjanzen.github.io/treestats/reference/branching_times.md)
   : Branching times of a tree
+- [`c_k_spectrum()`](https://thijsjanzen.github.io/treestats/reference/c_k_spectrum.md)
+  : c_k spectrum
 - [`calc_all_stats()`](https://thijsjanzen.github.io/treestats/reference/calc_all_stats.md)
   : Apply all available tree statistics to a single tree
 - [`calc_brts_stats()`](https://thijsjanzen.github.io/treestats/reference/calc_brts_stats.md)
