@@ -26,6 +26,6 @@ Statistic
 
 ## References
 
-Bauman, D. J., & Rosenberg, N. A. (2026). Basis statistics for
-phylogenetic tree shape: tree balance formulas beyond expectations.
-arXiv preprint arXiv:2610.40894.
+M. G. Blum and O. Francois. On statistical tests of phylogenetic tree
+imbalance: The Sackin and other indices revisited. Mathematical
+Biosciences, 195(2):141-153, 2005. doi: 10.1016/j.mbs.2005.03.003.
