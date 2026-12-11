@@ -168,5 +168,7 @@
   : Variance of leaf depth statistic
 - [`var_pair_dist()`](https://thijsjanzen.github.io/treestats/reference/var_pair_dist.md)
   : Variance of all pairwise distances.
+- [`weighted_l1_dist()`](https://thijsjanzen.github.io/treestats/reference/weighted_l1_dist.md)
+  : Weighted l1 distance
 - [`wiener()`](https://thijsjanzen.github.io/treestats/reference/wiener.md)
   : Wiener index
