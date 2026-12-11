@@ -61,7 +61,7 @@ jobs:
         shell: Rscript {0}
 
       - name: Install RPANDA
-        run: pak::pak("hmorlon/PANDA")
+        run: pak::pak("cran/RPANDA")
         shell: Rscript {0}
 
       - uses: r-lib/actions/setup-r-dependencies@v2
