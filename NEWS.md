@@ -1,3 +1,6 @@
+# Version 1.74.15
+- Added the modified cherries index.
+
 # Version 1.73.15
 - Added the weighted l1 statistic.
 

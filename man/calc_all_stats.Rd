@@ -82,6 +82,7 @@ single tree, being:
   \item minimum eigenvalue of the adjacency matrix
   \item maximum eigenvalue of the adjacency matrix
   \item mean of the sum of inverse branch lengths
+  \item weighted l1 distance
 }
 
 For the Laplacian spectrum properties, four properties of the eigenvalue

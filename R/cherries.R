@@ -50,3 +50,27 @@ cherries <- function(input_obj, normalization = "none") {
 
   return(num_cherries)
 }
+
+
+
+#' modified Cherry index
+#' @description Calculate the number of leaves that are not cherries.
+#' A cherry is a pair of sister tips.
+#' @param input_obj phylo object or ltable
+#' @return number of leaves that are not cherries
+#' @references Fischer, M., Herbst, L., Kersting, S., Kühn, A. L., & Wicke, K.
+#' (2023). Tree balance indices: A comprehensive survey.
+#' Springer International Publishing. https://doi.org/10.1007/978-3-031-39800-1
+#' @export
+modified_cherry_index <- function(phy) {
+  check_tree(phy,
+             require_binary = TRUE,
+             require_ultrametric = FALSE,
+             require_rooted = FALSE)
+
+  num_cherries <- treestats::cherries(phy)
+
+  num_leaves <- treestats::number_of_lineages(phy)
+  mCherry <- num_leaves - 2 * num_cherries
+  return(mCherry)
+}

@@ -10,5 +10,5 @@ test_that("usage", {
 
 
 test_that("abuse", {
-  test_abuse(treestats::C_k_spectrum)
+  test_abuse(treestats::c_k_spectrum)
 })

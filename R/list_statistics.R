@@ -31,7 +31,8 @@ list_statistics <- function(only_balance_stats = FALSE) {
                       "mean_branch_length_int", "mean_branch_length_ext",
                       "var_branch_length_int", "var_branch_length_ext",
                       "treeness", "root_imbalance", "mean_inv_branch_dist",
-                      "max_clade_basis")
+                      "max_clade_basis", "weighted_l1_dist",
+                      "modified_cherries")
 
   all_statistics <- sort(all_statistics)
 
