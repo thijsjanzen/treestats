@@ -206,3 +206,24 @@ std::vector<size_t> calc_c_k_dist_cpp(const std::vector<int>& tree_edge) {
                                               depth::used_for::sackin);
   return sackin_tree->calc_c_k_spectrum();
 }
+
+// [[Rcpp::export]]
+double weighl1_dist_cpp(const std::vector<int>& tree_edge) {
+  auto sackin_tree = depth::create_depth_tree(tree_edge,
+                                              depth::used_for::sackin);
+  auto c_k_vec =  sackin_tree->calc_c_k_spectrum();
+
+  auto n = c_k_vec.size() - 1; // because the vector is root+1
+  double stat = 0.0;
+  for (size_t z = 2; z < c_k_vec.size(); ++z) {
+    auto k = c_k_vec[z];
+    double f_n_z = 1.0 * k / (n - 1);
+
+    double p_n_z = z == n ?
+                   1.0 / (n - 1) :
+                   p_n_z = (1.0 * n / (n - 1) ) * 2.0 / (z * ( z + 1));
+
+    stat += z * std::abs(f_n_z - p_n_z);
+  }
+  return stat;
+}

@@ -409,3 +409,7 @@ calc_c_k_dist_cpp <- function(tree_edge) {
     .Call('_treestats_calc_c_k_dist_cpp', PACKAGE = 'treestats', tree_edge)
 }
 
+weighl1_dist_cpp <- function(tree_edge) {
+    .Call('_treestats_weighl1_dist_cpp', PACKAGE = 'treestats', tree_edge)
+}
+

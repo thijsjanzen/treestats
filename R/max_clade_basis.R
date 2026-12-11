@@ -53,7 +53,7 @@ c_k_spectrum <- function(phy) {
   }
   if (inherits(phy, "phylo")) {
     res <- calc_c_k_dist_cpp(as.vector(t(phy$edge)))
-    res <- res[-c(1, 2, length(res))] # remove 0 & 1 tips and the root
+    res <- res[-c(1, 2)] # remove 0 & 1 tips and the root
     names(res) <- 2:(1 + length(res))
     return(res)
   }

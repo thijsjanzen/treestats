@@ -206,8 +206,7 @@ class colless_stat_ltable {
  public:
   explicit colless_stat_ltable(const ltable& l_in) :
     ltable_trav_(l_in),
-    num_tips_(ltable_trav_.size()){
-  }
+    num_tips_(ltable_trav_.size()) { }
 
   size_t colless() {          return ltable_trav_.collect_stat(&calc_colless); }                    // NOLINT
   size_t colless_quad() {     return ltable_trav_.collect_stat(&calc_colless_quad); }               // NOLINT

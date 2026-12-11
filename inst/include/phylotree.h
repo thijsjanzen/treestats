@@ -11,7 +11,7 @@
 //
 #pragma once
 #include <vector>
-#include "util.h"
+#include "util.h" // NOLINT [build/include_subdir]
 
 template <typename NODE>
 using phylo_tree_t = std::vector<NODE>;

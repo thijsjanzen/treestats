@@ -391,8 +391,8 @@ class depth_tree : public tree_base {
   }
 
   std::vector<size_t> calc_c_k_spectrum() override {
-    std::vector<size_t> c_k(tree[root_no].num_extant_tips, 0);
-    for (size_t i = root_no + 1; i < tree.size(); ++i) {
+    std::vector<size_t> c_k(1 + tree[root_no].num_extant_tips, 0);
+    for (size_t i = root_no; i < tree.size(); ++i) {
       auto k = tree[i].num_extant_tips;
       c_k[k]++;
     }
