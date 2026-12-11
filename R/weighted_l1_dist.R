@@ -15,12 +15,12 @@
 weighted_l1_dist <- function(phy) {
 
   check_tree(phy,
-             require_binary = FALSE,
+             require_binary = TRUE,
              require_ultrametric = FALSE,
              require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
-    phy <- treestats::l_to_phylo(phy)
+    phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
   }
   if (inherits(phy, "phylo")) {
     return(weighl1_dist_cpp(as.vector(t(phy$edge))))
