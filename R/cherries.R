@@ -65,14 +65,22 @@ cherries <- function(input_obj, normalization = "none") {
 #' (doi: 10.1016/j.mbs.2021.108690)
 #' @export
 modified_cherry_index <- function(phy) {
+
   check_tree(phy,
              require_binary = TRUE,
              require_ultrametric = FALSE,
              require_rooted = FALSE)
+  if (inherits(phy, "matrix")) {
+    phy <- treestats::l_to_phylo(phy)
+  }
+  if (inherits(phy, "phylo")) {
 
-  num_cherries <- treestats::cherries(phy)
+    num_cherries <- treestats::cherries(phy)
 
-  num_leaves <- treestats::number_of_lineages(phy)
-  mCherry <- num_leaves - 2 * num_cherries
-  return(mCherry)
+    num_leaves <- treestats::number_of_lineages(phy)
+    mCherry <- num_leaves - 2 * num_cherries
+    return(mCherry)
+  }
+
+  stop("input object has to be phylo or ltable")
 }
