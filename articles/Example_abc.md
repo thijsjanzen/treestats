@@ -53,9 +53,9 @@ predict(forest, test_stats, test_data)
 ```
 
     ##      expectation    median variance (post.MSE.mean) variance.cdf quantile=0.025
-    ## [1,]   0.4095219 0.3978062              0.003529013  0.002875223      0.3187723
+    ## [1,]   0.4212976 0.4262663              0.003476678  0.002586113      0.3277982
     ##      quantile=0.975 post.NMAE.mean
-    ## [1,]      0.5484993      0.1176767
+    ## [1,]      0.5505648      0.1105806
 
 We see that even using only 100 decision trees, the parameter estimate
 is quite close to 0.5. This can be visualized further:
@@ -150,16 +150,16 @@ predict(forest, to_test, for_abc)
 ```
 
     ##    selected model votes model1 votes model2 post.proba
-    ## 1               1         1000            0    0.99900
-    ## 2               1          980           20    1.00000
-    ## 3               1         1000            0    1.00000
-    ## 4               1         1000            0    1.00000
-    ## 5               1         1000            0    1.00000
-    ## 6               2            0         1000    1.00000
-    ## 7               2            0         1000    1.00000
-    ## 8               2            0         1000    1.00000
-    ## 9               2            0         1000    0.99725
-    ## 10              2           10          990    1.00000
+    ## 1               1         1000            0          1
+    ## 2               1         1000            0          1
+    ## 3               1         1000            0          1
+    ## 4               1         1000            0          1
+    ## 5               1         1000            0          1
+    ## 6               2            0         1000          1
+    ## 7               2            0         1000          1
+    ## 8               2            0         1000          1
+    ## 9               2            0         1000          1
+    ## 10              2            0         1000          1
 
 Indeed, we see that the first five trees are convincingly assigned model
 1 (BD), and that the last five trees are convincingly assigned model 2

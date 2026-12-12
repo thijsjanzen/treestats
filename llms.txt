@@ -252,6 +252,8 @@ complicated simulation models.
   : Laplacian Matrix properties
 - [`mntd()`](https://thijsjanzen.github.io/treestats/reference/mntd.md)
   : Mean Nearest Taxon distance
+- [`modified_cherry_index()`](https://thijsjanzen.github.io/treestats/reference/modified_cherry_index.md)
+  : modified Cherry index
 - [`mw_over_md()`](https://thijsjanzen.github.io/treestats/reference/mw_over_md.md)
   : Maximum width of branch depths divided by the maximum depth
 - [`nLTT()`](https://thijsjanzen.github.io/treestats/reference/nLTT.md)

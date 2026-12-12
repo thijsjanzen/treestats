@@ -21,12 +21,12 @@ speciation rate.
 found <- c()
 found_min <- c()
 found_max <- c()
-for (tree_size in ceiling(10^seq(1.75, 3, length.out = 10))) {
+for (tree_size in ceiling(10^seq(1, log10(500), length.out = 10))) {
   cat(tree_size, "\n")
   stats <- c()
 
   # more replicates for smaller trees:
-  num_repl <- min(100, ceiling(5 + 1000 / tree_size))
+  num_repl <- 30
   speciation <- 0.5
 
   # calculate the expected crown age for the relevant tree size:
@@ -54,16 +54,16 @@ for (tree_size in ceiling(10^seq(1.75, 3, length.out = 10))) {
 }
 ```
 
+    ## 10 
+    ## 16 
+    ## 24 
+    ## 37 
     ## 57 
-    ## 78 
-    ## 107 
-    ## 147 
-    ## 203 
-    ## 279 
-    ## 384 
-    ## 528 
-    ## 727 
-    ## 1000
+    ## 88 
+    ## 136 
+    ## 210 
+    ## 324 
+    ## 500
 
 ``` r
 
@@ -185,11 +185,11 @@ e.g. DDD, we see that results no longer hold up.
 found <- c()
 found_min <- c()
 found_max <- c()
-for (tree_size in ceiling(10^seq(1.75, 3, length.out = 10))) {
+for (tree_size in ceiling(10^seq(1, log10(500), length.out = 10))) {
   cat(tree_size, "\n")
 
   # more replicates for smaller trees:
-  num_repl <- min(100, ceiling(5 + 1000 / tree_size))
+  num_repl <- 30
   speciation <- 0.5
 
   # calculate the expected crown age for the relevant tree size:
@@ -222,8 +222,10 @@ for (tree_size in ceiling(10^seq(1.75, 3, length.out = 10))) {
 }
 ```
 
-    ## 57 
-    ## 78
+    ## 10
+
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
 
     ## Warning in calc_beta_cpp(phy, upper_lim, algorithm, abs_tol, rel_tol): Trees
     ## with only two tips have undefined beta
@@ -236,14 +238,47 @@ for (tree_size in ceiling(10^seq(1.75, 3, length.out = 10))) {
     ## Warning in func(phylo, normalization = ifelse(normalize, norm_res[1],
     ## norm_res[2])): normalization not valid for trees of size 2
 
-    ## 107 
-    ## 147 
-    ## 203 
-    ## 279 
-    ## 384 
-    ## 528 
-    ## 727 
-    ## 1000
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+
+    ## 16
+
+    ## Warning in calc_beta_cpp(phy, upper_lim, algorithm, abs_tol, rel_tol): Trees
+    ## with only two tips have undefined beta
+
+    ## Balance of a tree with two tips is undefined
+
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+
+    ## Warning in func(phylo, normalization = ifelse(normalize, norm_res[1],
+    ## norm_res[2])): normalization not valid for trees of size 2
+
+    ## 24
+
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+
+    ## Warning in func(phylo): I statistic is only available for trees with at least 4
+    ## tips.
+
+    ## 37 
+    ## 57 
+    ## 88 
+    ## 136 
+    ## 210 
+    ## 324 
+    ## 500
 
 ``` r
 
@@ -286,8 +321,11 @@ found3 |>
   ggtitle("Statistics normalized by the Yule expectation")
 ```
 
-    ## Warning: Removed 10 rows containing missing values or values outside the scale range
+    ## Warning: Removed 21 rows containing missing values or values outside the scale range
     ## (`geom_point()`).
+
+    ## Warning: Removed 21 rows containing missing values or values outside the scale range
+    ## (`geom_line()`).
 
 ![](Tree_size_files/figure-html/yule_plots_ddd-1.png)
 
@@ -306,8 +344,11 @@ found3 |>
   ggtitle("Statistics normalized by tree size")
 ```
 
-    ## Warning: Removed 3 rows containing missing values or values outside the scale range
+    ## Warning: Removed 7 rows containing missing values or values outside the scale range
     ## (`geom_point()`).
+
+    ## Warning: Removed 7 rows containing missing values or values outside the scale range
+    ## (`geom_line()`).
 
 ![](Tree_size_files/figure-html/yule_plots_ddd-2.png)
 
@@ -326,7 +367,10 @@ found3 |>
   ggtitle("Statistics not normalized")
 ```
 
-    ## Warning: Removed 8 rows containing missing values or values outside the scale range
+    ## Warning: Removed 18 rows containing missing values or values outside the scale range
     ## (`geom_point()`).
+
+    ## Warning: Removed 18 rows containing missing values or values outside the scale range
+    ## (`geom_line()`).
 
 ![](Tree_size_files/figure-html/yule_plots_ddd-3.png)

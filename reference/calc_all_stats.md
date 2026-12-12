@@ -127,6 +127,8 @@ single tree, being:
 
 - mean of the sum of inverse branch lengths
 
+- weighted l1 distance
+
 For the Laplacian spectrum properties, four properties of the eigenvalue
 distribution are returned: 1) asymmetry, 2) peakedness, 3) log(principal
 eigenvalue) and 4) eigengap. Please notice that for some very small or
