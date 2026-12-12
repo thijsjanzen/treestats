@@ -7,7 +7,7 @@
 modified_cherry_index(phy)
 }
 \arguments{
-\item{input_obj}{phylo object or ltable}
+\item{phy}{phylo object or ltable}
 }
 \value{
 number of leaves that are not cherries
@@ -20,4 +20,6 @@ A cherry is a pair of sister tips.
 Fischer, M., Herbst, L., Kersting, S., Kühn, A. L., & Wicke, K.
 (2023). Tree balance indices: A comprehensive survey.
 Springer International Publishing. https://doi.org/10.1007/978-3-031-39800-1
+Kersting & Fischer (2021) Mathematical Biosciences 341:108690
+(doi: 10.1016/j.mbs.2021.108690)
 }

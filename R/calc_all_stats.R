@@ -306,7 +306,7 @@ calc_all_stats <- function(phylo, normalize = FALSE) {
                                       normalize, c("yule", "none"))
 
   stats$weighted_l1_dist <- try_stat(phylo, treestats::weighted_l1_dist)
-  stats$modified_cherries <- try_stat(phylo, treestats::modified_cherries)
+  stats$modified_cherries <- try_stat(phylo, treestats::modified_cherry_index)
 
 
 

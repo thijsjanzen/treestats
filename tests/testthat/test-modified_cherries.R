@@ -1,4 +1,4 @@
-context("modified_cherries")
+context("modified_cherry_index")
 
 test_that("usage", {
   if (requireNamespace("treebalance")) {
