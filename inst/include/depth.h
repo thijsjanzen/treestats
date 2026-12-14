@@ -182,10 +182,21 @@ struct node_binary {
   }
 
   template <typename FUN>
+  double get_fsize(FUN f_fn) const {
+    // Δ_f(T_v) = Σ_{u in subtree} f(out_degree(u))
+    // out_degree of a leaf = 0, internal binary = 2
+    if (!daughter1 && !daughter2) return f_fn(0);  // leaf: out_degree = 0
+    double result = f_fn(2);  // this internal node: out_degree = 2
+    if (daughter1) result += daughter1->get_fsize(f_fn);
+    if (daughter2) result += daughter2->get_fsize(f_fn);
+    return result;
+  }
+
+  template <typename FUN>
   std::vector<double> get_child_fsizes(FUN f_fn) const {
     if (!daughter1 || !daughter2) return {};
-    return { f_fn(daughter1->num_extant_tips),
-             f_fn(daughter2->num_extant_tips) };
+    return { daughter1->get_fsize(f_fn),
+             daughter2->get_fsize(f_fn) };
   }
 };
 
@@ -309,14 +320,19 @@ struct node_poly {
   }
 
   template <typename FUN>
+  double get_fsize(FUN f_fn) const {
+    int deg = static_cast<int>(daughters.size());
+    double result = f_fn(deg);  // this node's contribution: f(out_degree)
+    for (auto* d : daughters) result += d->get_fsize(f_fn);
+    return result;
+  }
+
+  template <typename FUN>
   std::vector<double> get_child_fsizes(FUN f_fn) const {
     if (daughters.size() < 2) return {};
-    std::vector<double> sizes;
-    sizes.reserve(daughters.size());
-    for (const auto& d : daughters) {
-      sizes.push_back(f_fn(d->num_extant_tips));
-    }
-    return sizes;
+    std::vector<double> fsizes;
+    for (auto* d : daughters) fsizes.push_back(d->get_fsize(f_fn));
+    return fsizes;
   }
 };
 
