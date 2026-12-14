@@ -20,8 +20,16 @@ test_that("usage", {
   testthat::expect_equal(j_one_2_l, 0.1085403, tolerance = 0.001)
 })
 
+test_that("usage2", {
+  if (requireNamespace("TreeTools")) {
+    standard_test(treestats::j_one, TreeTools::J1Index)
+  }
+})
+
 test_that("polytomies", {
-  # phyloTop does not support non-binary trees, so no comparison possible.
+  if (requireNamespace("TreeTools")) {
+    test_polytomies(treestats::j_one, TreeTools::J1Index)
+  }
   for (focal_tree in poly_trees) {
     local_stat <- try_stat(focal_tree, treestats::j_one)
     testthat::expect_true(is.na(local_stat))

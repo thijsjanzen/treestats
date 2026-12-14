@@ -129,6 +129,14 @@ struct node_binary {
     if (answ < 0.5) answ = 1.0 - answ;
     return answ;
   }
+
+  double j_one() {
+    if (!daughter1 || !daughter2) return 0.0;
+    int L = daughter1->num_extant_tips;
+    int R = daughter2->num_extant_tips;
+    int n_j = L + R;
+    return -L * std::log(1.0 * L / n_j) - R * std::log(1.0 * R / n_j);
+  }
 };
 
 struct node_poly {
@@ -238,6 +246,17 @@ struct node_poly {
       i->set_p(added_p * p);
     }
   }
+
+  double j_one() {
+    int n_j = num_extant_tips;
+    int d = daughters.size();
+    if (d < 2) return 0.0;
+    double s = 0.0;
+    for (const auto& ch : daughters) {
+      s += ch->num_extant_tips * std::log(1.0 * ch->num_extant_tips / n_j);
+    }
+    return -s / std::log(d);
+  }
 };
 
 struct tree_base {
@@ -261,6 +280,7 @@ struct tree_base {
   virtual double calc_b2() = 0;
   virtual double calc_max_clade_basis() = 0;
   virtual std::vector<size_t> calc_c_k_spectrum() = 0;
+  virtual double calc_j_one() = 0;
 };
 
 enum used_for {depth, b1, sackin};
@@ -270,7 +290,7 @@ class depth_tree : public tree_base {
   std::vector<NODE> tree;
   int root_no;
 
- public:
+public:
   explicit depth_tree(const std::vector< int >& tree_edge,
                       used_for setting = used_for::depth) {
     root_no = find_root_no(tree_edge);
@@ -474,6 +494,14 @@ class depth_tree : public tree_base {
       if (p > 0) s += p * log2(p);
     }
     return -s;
+  }
+
+  double calc_j_one() override {
+    double s = 0.0;
+    for (size_t i = 0; i < root_no; ++i) {
+        s += tree[i].j_one();
+    }
+    return s;
   }
 };
 

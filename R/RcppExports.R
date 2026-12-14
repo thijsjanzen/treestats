@@ -145,14 +145,6 @@ calc_rogers_ltable_cpp <- function(l_from_R) {
     .Call('_treestats_calc_rogers_ltable_cpp', PACKAGE = 'treestats', l_from_R)
 }
 
-calc_j_one_cpp <- function(parent_list) {
-    .Call('_treestats_calc_j_one_cpp', PACKAGE = 'treestats', parent_list)
-}
-
-calc_j_one_ltable_cpp <- function(l_from_R) {
-    .Call('_treestats_calc_j_one_ltable_cpp', PACKAGE = 'treestats', l_from_R)
-}
-
 calc_Ibased_cpp <- function(parent_list) {
     .Call('_treestats_calc_Ibased_cpp', PACKAGE = 'treestats', parent_list)
 }
@@ -191,6 +183,10 @@ calc_double_cherries_ltable_cpp <- function(l_from_R) {
 
 calc_four_prong_ltable_cpp <- function(l_from_R) {
     .Call('_treestats_calc_four_prong_ltable_cpp', PACKAGE = 'treestats', l_from_R)
+}
+
+calc_j_one_ltable_cpp <- function(l_from_R) {
+    .Call('_treestats_calc_j_one_ltable_cpp', PACKAGE = 'treestats', l_from_R)
 }
 
 check_is_binary_rcpp <- function(parent_list) {
@@ -267,6 +263,10 @@ calc_mw_over_md_ltable_cpp <- function(l_from_R) {
 
 calc_root_imbalance_cpp <- function(parent_list) {
     .Call('_treestats_calc_root_imbalance_cpp', PACKAGE = 'treestats', parent_list)
+}
+
+calc_j_one_cpp <- function(parent_list) {
+    .Call('_treestats_calc_j_one_cpp', PACKAGE = 'treestats', parent_list)
 }
 
 avgLadder_cpp <- function(tree_edge) {
