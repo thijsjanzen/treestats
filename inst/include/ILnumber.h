@@ -12,13 +12,10 @@
 //
 #pragma once
 #include <vector>
+#include "util.h"
 
 size_t calc_IL(const std::vector< int >& tree_edge) {
-  int root_no = tree_edge[0];
-
-  for (size_t i = 2; i < tree_edge.size(); i+=2) {
-    if (tree_edge[i] < root_no) root_no = tree_edge[i];
-  }
+  int root_no = find_root_no(tree_edge);
 
   std::vector< int > nodes(tree_edge.size() / 2, 0);
 

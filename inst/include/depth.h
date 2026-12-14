@@ -273,11 +273,10 @@ class depth_tree : public tree_base {
  public:
   explicit depth_tree(const std::vector< int >& tree_edge,
                       used_for setting = used_for::depth) {
-    root_no = tree_edge[0];
+    root_no = find_root_no(tree_edge);
     int tree_size = 0;
 
     for (size_t i = 2; i < tree_edge.size(); i+=2) {
-      if (tree_edge[i] < root_no) root_no = tree_edge[i];
       if (tree_edge[i] > tree_size) tree_size = tree_edge[i];
     }
 
