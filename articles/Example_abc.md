@@ -53,9 +53,9 @@ predict(forest, test_stats, test_data)
 ```
 
     ##      expectation    median variance (post.MSE.mean) variance.cdf quantile=0.025
-    ## [1,]    0.413603 0.4189075              0.003076224  0.002437012      0.3179071
+    ## [1,]   0.4138078 0.4189075              0.003064461  0.002416166      0.3179071
     ##      quantile=0.975 post.NMAE.mean
-    ## [1,]      0.4695113      0.1118204
+    ## [1,]      0.4695113      0.1117762
 
 We see that even using only 100 decision trees, the parameter estimate
 is quite close to 0.5. This can be visualized further:
@@ -154,7 +154,7 @@ predict(forest, to_test, for_abc)
     ## 2               1         1000            0  0.9981000
     ## 3               1         1000            0  0.9993000
     ## 4               1         1000            0  1.0000000
-    ## 5               1         1000            0  0.9989500
+    ## 5               1         1000            0  0.9984500
     ## 6               2            0         1000  1.0000000
     ## 7               2            0         1000  1.0000000
     ## 8               2            0         1000  1.0000000
