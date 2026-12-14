@@ -30,10 +30,6 @@ test_that("polytomies", {
   if (requireNamespace("TreeTools")) {
     test_polytomies(treestats::j_one, TreeTools::J1Index)
   }
-  for (focal_tree in poly_trees) {
-    local_stat <- try_stat(focal_tree, treestats::j_one)
-    testthat::expect_true(is.na(local_stat))
-  }
 })
 test_that("wrong_object", {
   test_abuse(treestats::j_one)

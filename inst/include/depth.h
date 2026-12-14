@@ -135,7 +135,8 @@ struct node_binary {
     int L = daughter1->num_extant_tips;
     int R = daughter2->num_extant_tips;
     int n_j = L + R;
-    return -L * std::log(1.0 * L / n_j) - R * std::log(1.0 * R / n_j);
+    return (-L * std::log(1.0 * L / n_j) -
+             R * std::log(1.0 * R / n_j)) / std::log(2);
   }
 };
 
@@ -498,10 +499,13 @@ public:
 
   double calc_j_one() override {
     double s = 0.0;
-    for (size_t i = 0; i < root_no; ++i) {
+    double sum_n = 0.0;
+    for (size_t i = root_no; i < tree.size(); ++i) {
         s += tree[i].j_one();
+      sum_n += tree[i].num_extant_tips;
     }
-    return s;
+    if (sum_n == 0.0) return 0.0;
+    return s / sum_n;
   }
 };
 

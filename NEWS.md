@@ -1,5 +1,7 @@
-# Version 1.74.15
+# Version 1.74.16
 - Added the modified cherries index.
+- Fixed support of the j_one statistic for polytomous trees
+- Updated speed figures
 
 # Version 1.73.15
 - Added the weighted l1 statistic.
