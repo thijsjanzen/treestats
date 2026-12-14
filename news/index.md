@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 1.75.16
+
+- Added the Colless-like index.
+
 ## Version 1.74.16
 
 - Added the modified cherries index.
