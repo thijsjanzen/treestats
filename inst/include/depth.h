@@ -19,8 +19,50 @@
 #include "util.h"      // NOLINT [build/include_subdir]
 #include "binom.h"     // NOLINT [build/include_subdir]
 
+namespace colless_like {
+
+// f-size functions for the colless_like statistic
+inline double f_ln(int out_degree) {
+  return std::log(out_degree + std::exp(1.0));
+}
+inline double f_exp(int out_degree) {
+  return std::exp(out_degree);
+}
+
+// Dissimilarity measures on a vector of f-sizes
+inline double dissim_mdm(const std::vector<double>& x) {
+  int k = x.size();
+  if (k < 2) return 0.0;
+  std::vector<double> sorted = x;
+  std::sort(sorted.begin(), sorted.end());
+  double med = (k % 2 == 0) ?
+  0.5 * (sorted[k/2 - 1] + sorted[k/2]) : sorted[k/2];
+  double s = 0.0;
+  for (double v : x) s += std::abs(v - med);
+  return s / k;
+}
+
+inline double dissim_var(const std::vector<double>& x) {
+  int k = x.size();
+  if (k < 2) return 0.0;
+  double mean = 0.0;
+  for (double v : x) mean += v;
+  mean /= k;
+  double s = 0.0;
+  for (double v : x) s += (v - mean) * (v - mean);
+  return s / (k - 1);
+}
+
+inline double dissim_sd(const std::vector<double>& x) {
+  return std::sqrt(dissim_var(x));
+}
+
+}    // namespace colless_like
+
+
 
 namespace depth {
+
 
 struct node_binary {
   node_binary* daughter1 = nullptr;
@@ -137,6 +179,13 @@ struct node_binary {
     int n_j = L + R;
     return (-L * std::log(1.0 * L / n_j) -
              R * std::log(1.0 * R / n_j)) / std::log(2);
+  }
+
+  template <typename FUN>
+  std::vector<double> get_child_fsizes(FUN f_fn) const {
+    if (!daughter1 || !daughter2) return {};
+    return { f_fn(daughter1->num_extant_tips),
+             f_fn(daughter2->num_extant_tips) };
   }
 };
 
@@ -258,6 +307,17 @@ struct node_poly {
     }
     return -s / std::log(d);
   }
+
+  template <typename FUN>
+  std::vector<double> get_child_fsizes(FUN f_fn) const {
+    if (daughters.size() < 2) return {};
+    std::vector<double> sizes;
+    sizes.reserve(daughters.size());
+    for (const auto& d : daughters) {
+      sizes.push_back(f_fn(d->num_extant_tips));
+    }
+    return sizes;
+  }
 };
 
 struct tree_base {
@@ -282,6 +342,7 @@ struct tree_base {
   virtual double calc_max_clade_basis() = 0;
   virtual std::vector<size_t> calc_c_k_spectrum() = 0;
   virtual double calc_j_one() = 0;
+  virtual double colless_like(std::string f, std::string dissim) = 0;
 };
 
 enum used_for {depth, b1, sackin};
@@ -506,6 +567,27 @@ public:
     }
     if (sum_n == 0.0) return 0.0;
     return s / sum_n;
+  }
+
+  double colless_like(std::string f, std::string dissim) override {
+    auto f_fn = (f == "exp") ? colless_like::f_exp : colless_like::f_ln;
+    double stat = 0.0;
+    for (size_t i = root_no; i < tree.size(); ++i) {
+      auto& node = tree[i];
+      // collect f-sizes of children
+      std::vector<double> child_fsizes;
+      child_fsizes = node.get_child_fsizes(f_fn);
+      if (child_fsizes.size() < 2) continue;
+
+      if (dissim == "var") {
+        stat += colless_like::dissim_var(child_fsizes);
+      } else if (dissim == "sd") {
+        stat += colless_like::dissim_sd(child_fsizes);
+      } else {   // default: mdm
+        stat += colless_like::dissim_mdm(child_fsizes);
+      }
+    }
+    return stat;
   }
 };
 

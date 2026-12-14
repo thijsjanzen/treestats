@@ -781,6 +781,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// calc_colless_like_cpp
+double calc_colless_like_cpp(const std::vector<int>& parent_list, std::string f, std::string dissim);
+RcppExport SEXP _treestats_calc_colless_like_cpp(SEXP parent_listSEXP, SEXP fSEXP, SEXP dissimSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::vector<int>& >::type parent_list(parent_listSEXP);
+    Rcpp::traits::input_parameter< std::string >::type f(fSEXP);
+    Rcpp::traits::input_parameter< std::string >::type dissim(dissimSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_colless_like_cpp(parent_list, f, dissim));
+    return rcpp_result_gen;
+END_RCPP
+}
 // avgLadder_cpp
 double avgLadder_cpp(const std::vector<int>& tree_edge);
 RcppExport SEXP _treestats_avgLadder_cpp(SEXP tree_edgeSEXP) {
@@ -1203,6 +1216,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_mw_over_md_ltable_cpp", (DL_FUNC) &_treestats_calc_mw_over_md_ltable_cpp, 1},
     {"_treestats_calc_root_imbalance_cpp", (DL_FUNC) &_treestats_calc_root_imbalance_cpp, 1},
     {"_treestats_calc_j_one_cpp", (DL_FUNC) &_treestats_calc_j_one_cpp, 1},
+    {"_treestats_calc_colless_like_cpp", (DL_FUNC) &_treestats_calc_colless_like_cpp, 3},
     {"_treestats_avgLadder_cpp", (DL_FUNC) &_treestats_avgLadder_cpp, 1},
     {"_treestats_max_ladder_cpp", (DL_FUNC) &_treestats_max_ladder_cpp, 1},
     {"_treestats_get_eigen_values_arma_cpp", (DL_FUNC) &_treestats_get_eigen_values_arma_cpp, 1},

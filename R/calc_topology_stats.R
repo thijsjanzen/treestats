@@ -163,6 +163,9 @@ calc_topology_stats <- function(phylo, normalize = FALSE) {
 
   stats$max_clade_basis <- try_stat(phylo, treestats::max_clade_basis)
 
+  stats$colless_like       <- try_stat(phylo, treestats::colless_like)
+
+
   stats <- unlist(stats)
   stats <- stats[order(names(stats))]
 

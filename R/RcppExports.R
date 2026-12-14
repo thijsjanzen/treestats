@@ -269,6 +269,10 @@ calc_j_one_cpp <- function(parent_list) {
     .Call('_treestats_calc_j_one_cpp', PACKAGE = 'treestats', parent_list)
 }
 
+calc_colless_like_cpp <- function(parent_list, f, dissim) {
+    .Call('_treestats_calc_colless_like_cpp', PACKAGE = 'treestats', parent_list, f, dissim)
+}
+
 avgLadder_cpp <- function(tree_edge) {
     .Call('_treestats_avgLadder_cpp', PACKAGE = 'treestats', tree_edge)
 }
