@@ -54,7 +54,8 @@ Suggests:
     ggdendro,
     dendextend,
     TreeSim,
-    nlme
+    nlme,
+    TreeTools
 BugReports: https://github.com/thijsjanzen/treestats/issues
 URL: https://thijsjanzen.github.io/treestats/
 VignetteBuilder: knitr
