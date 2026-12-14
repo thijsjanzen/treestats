@@ -71,7 +71,7 @@ modified_cherry_index <- function(phy) {
              require_ultrametric = FALSE,
              require_rooted = FALSE)
   if (inherits(phy, "matrix")) {
-    phy <- treestats::l_to_phylo(phy)
+    phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
   }
   if (inherits(phy, "phylo")) {
 

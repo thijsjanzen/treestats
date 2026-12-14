@@ -8,8 +8,8 @@ test_that("usage", {
   }
 
   ref_func <- function(phy) {
-    n <- length(phy$tip.label)
-    n - 2 * treestats::cherries(phy)
+    n <- treestats::number_of_lineages(phy)
+    return(n - 2 * treestats::cherries(phy))
   }
   standard_test(treestats::modified_cherry_index,
                 ref_func)

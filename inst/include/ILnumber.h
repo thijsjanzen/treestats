@@ -12,7 +12,7 @@
 //
 #pragma once
 #include <vector>
-#include "util.h"
+#include "util.h"   // NOLINT [build/include_subdir]
 
 size_t calc_IL(const std::vector< int >& tree_edge) {
   int root_no = find_root_no(tree_edge);

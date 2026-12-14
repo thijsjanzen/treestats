@@ -13,7 +13,7 @@
 
 #include <vector>
 #include <array>
-#include "util.h"
+#include "util.h"   // NOLINT [build/include_subdir]
 
 
 double calc_ladder(const std::vector< int >& tree_edge,

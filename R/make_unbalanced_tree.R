@@ -51,7 +51,7 @@ make_unbalanced_tree <- function(init_tree,
     ltab_out <- make_terminal(ltab_in, unbal_steps, selection_method)
   }
 
-  phy_out <- treestats::l_to_phylo(ltab_out)
+  phy_out <- treestats::l_to_phylo(ltab_out, drop_extinct = FALSE)
   return(phy_out)
 }
 
