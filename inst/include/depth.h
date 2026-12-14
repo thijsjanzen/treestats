@@ -482,8 +482,8 @@ class depth_tree : public tree_base {
   double calc_max_clade_basis() override {
     double s = 0;
     for (size_t i = root_no + 1; i < tree.size(); ++i) {
-      auto k = tree[i].num_extant_tips;
-      s += 1.0 / (k * (k + 1));
+      double k = static_cast<double>(tree[i].num_extant_tips);
+      s += 1.0 / (1.0 * k * (k + 1)); // overflow avoidance everything to double
     }
     return s;
   }

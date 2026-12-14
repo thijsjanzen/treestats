@@ -48,7 +48,7 @@ Suggests:
     lintr,
     rmarkdown,
     knitr,
-    igraph,
+    igraph (>= 2.0.0),
     Matrix,
     pheatmap,
     ggdendro,

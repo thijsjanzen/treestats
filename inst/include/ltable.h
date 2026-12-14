@@ -132,10 +132,10 @@ class stat {
     }
 
     double s = 0.0;
-    for (size_t i = 1; i < s_values.size(); ++i) {
-      auto k = s_values[i];
+    for (size_t i = 2; i < s_values.size(); ++i) {
+      double k = static_cast<double>(s_values[i]);
       if (k > 1) {
-        s += 1.0 / (k * (k + 1));
+        s += 1.0 / (1.0 * k * (k + 1));
       }
     }
 

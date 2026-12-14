@@ -159,8 +159,8 @@ colless_quad <- function(phy,
 colless_like <- function(phy,
                          f.size = "ln",
                          dissim = "mdm") {
-  f.size             <- match.arg(f.size, c("ln", "exp"))
-  dissimilarity <- match.arg(dissim, c("mdm", "var", "sd"))
+  f.size <- match.arg(f.size, c("ln", "exp"))
+  dissim <- match.arg(dissim, c("mdm", "var", "sd"))
 
   check_tree(phy,
              require_binary = FALSE,
