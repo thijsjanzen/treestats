@@ -14,6 +14,7 @@
 
 #include <vector>
 #include <array>
+#include <string>
 #include <RcppArmadillo.h>
 
 #include "util.h"        // NOLINT [build/include_subdir]

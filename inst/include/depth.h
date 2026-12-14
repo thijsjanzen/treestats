@@ -15,6 +15,7 @@
 #include <memory>
 #include <vector>
 #include <queue>
+#include <string>
 
 #include "util.h"      // NOLINT [build/include_subdir]
 #include "binom.h"     // NOLINT [build/include_subdir]
@@ -368,7 +369,7 @@ class depth_tree : public tree_base {
   std::vector<NODE> tree;
   int root_no;
 
-public:
+ public:
   explicit depth_tree(const std::vector< int >& tree_edge,
                       used_for setting = used_for::depth) {
     root_no = find_root_no(tree_edge);
