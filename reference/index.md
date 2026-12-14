@@ -39,6 +39,8 @@
   : Colless index of (im)balance.
 - [`colless_corr()`](https://thijsjanzen.github.io/treestats/reference/colless_corr.md)
   : Corrected Colless index of (im)balance.
+- [`colless_like()`](https://thijsjanzen.github.io/treestats/reference/colless_like.md)
+  : Colless-like index
 - [`colless_quad()`](https://thijsjanzen.github.io/treestats/reference/colless_quad.md)
   : Quadratic Colless index of (im)balance.
 - [`create_fully_balanced_tree()`](https://thijsjanzen.github.io/treestats/reference/create_fully_balanced_tree.md)

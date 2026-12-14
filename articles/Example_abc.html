@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">treestats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.74.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.75.16</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,9 +114,9 @@ Yule tree:</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">forest</span>, <span class="va">test_stats</span>, <span class="va">test_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##      expectation    median variance (post.MSE.mean) variance.cdf quantile=0.025</span></span>
-<span><span class="co">## [1,]   0.4212976 0.4262663              0.003476678  0.002586113      0.3277982</span></span>
+<span><span class="co">## [1,]    0.413603 0.4189075              0.003076224  0.002437012      0.3179071</span></span>
 <span><span class="co">##      quantile=0.975 post.NMAE.mean</span></span>
-<span><span class="co">## [1,]      0.5505648      0.1105806</span></span></code></pre>
+<span><span class="co">## [1,]      0.4695113      0.1118204</span></span></code></pre>
 <p>We see that even using only 100 decision trees, the parameter
 estimate is quite close to 0.5. This can be visualized further:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -185,16 +185,16 @@ trees:</p>
 <span><span class="va">to_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">to_test</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">forest</span>, <span class="va">to_test</span>, <span class="va">for_abc</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    selected model votes model1 votes model2 post.proba</span></span>
-<span><span class="co">## 1               1         1000            0          1</span></span>
-<span><span class="co">## 2               1         1000            0          1</span></span>
-<span><span class="co">## 3               1         1000            0          1</span></span>
-<span><span class="co">## 4               1         1000            0          1</span></span>
-<span><span class="co">## 5               1         1000            0          1</span></span>
-<span><span class="co">## 6               2            0         1000          1</span></span>
-<span><span class="co">## 7               2            0         1000          1</span></span>
-<span><span class="co">## 8               2            0         1000          1</span></span>
-<span><span class="co">## 9               2            0         1000          1</span></span>
-<span><span class="co">## 10              2            0         1000          1</span></span></code></pre>
+<span><span class="co">## 1               1         1000            0  1.0000000</span></span>
+<span><span class="co">## 2               1         1000            0  0.9981000</span></span>
+<span><span class="co">## 3               1         1000            0  0.9993000</span></span>
+<span><span class="co">## 4               1         1000            0  1.0000000</span></span>
+<span><span class="co">## 5               1         1000            0  0.9989500</span></span>
+<span><span class="co">## 6               2            0         1000  1.0000000</span></span>
+<span><span class="co">## 7               2            0         1000  1.0000000</span></span>
+<span><span class="co">## 8               2            0         1000  1.0000000</span></span>
+<span><span class="co">## 9               2            0         1000  0.9981667</span></span>
+<span><span class="co">## 10              2            0         1000  1.0000000</span></span></code></pre>
 <p>Indeed, we see that the first five trees are convincingly assigned
 model 1 (BD), and that the last five trees are convincingly assigned
 model 2 (DDD).</p>
