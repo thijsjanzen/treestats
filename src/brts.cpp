@@ -36,12 +36,12 @@ std::vector< double > branching_times_cpp(const Rcpp::List& phy) {
 // [[Rcpp::export]]
 std::vector<double>
   branching_times_ltable_cpp(const Rcpp::NumericMatrix& mat_in) {
-  std::vector<double> out(mat_in.nrow() - 1);
-  for (int i = 1; i < mat_in.nrow(); ++i) {
-    out[i - 1] = mat_in(i, 0);
+    std::vector<double> out(mat_in.nrow() - 1);
+    for (int i = 1; i < mat_in.nrow(); ++i) {
+      out[i - 1] = mat_in(i, 0);
+    }
+    return out;
   }
-  return out;
-}
 
 // [[Rcpp::export]]
 double calc_rho_complete_cpp(const Rcpp::List& phy) {
@@ -77,26 +77,19 @@ double calc_rho_ltable_cpp(const Rcpp::NumericMatrix& ltab) {
 double calc_phylodiv_cpp(const Rcpp::List& phy,
                          double t,
                          double extinct_acc) {
-  try {
-    auto edge = phy_to_edge(phy);
-    auto el   = phy_to_el(phy);
+  auto edge = phy_to_edge(phy);
+  auto el   = phy_to_el(phy);
 
-    double crown_age = calc_crown_age(edge, el);  // ignore root edge
-    phylo phylo_tree(edge, el);
+  double crown_age = calc_crown_age(edge, el);  // ignore root edge
+  phylo phylo_tree(edge, el);
 
-    // function below calculates [0, T], max_t is in [T, 0]
-    t = crown_age - t;
+  // function below calculates [0, T], max_t is in [T, 0]
+  t = crown_age - t;
 
-    return calculate_phylogenetic_diversity(phylo_tree,
-                                            t,
-                                            crown_age,
-                                            extinct_acc);
-  } catch(std::exception &ex) {
-    forward_exception_to_r(ex);
-  } catch(...) {
-    Rcpp::stop("c++ exception (unknown reason)");
-  }
-  return NA_REAL;
+  return calculate_phylogenetic_diversity(phylo_tree,
+                                          t,
+                                          crown_age,
+                                          extinct_acc);
 }
 
 
