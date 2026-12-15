@@ -18,6 +18,15 @@ test_that("usage", {
 
   testthat::expect_equal(j_one_1_l, 1)
   testthat::expect_equal(j_one_2_l, 0.1085403, tolerance = 0.001)
+
+
+  ref_func <- function(phy) {
+    n <- treestats::number_of_lineages(phy)
+    sack <- treestats::sackin(phy)
+    j_one_alt <- n * log2(n) / sack
+    return(j_one_alt)
+  }
+  standard_test(treestats::j_one, ref_func)
 })
 
 test_that("usage2", {
