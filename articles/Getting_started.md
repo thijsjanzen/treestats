@@ -91,7 +91,7 @@ unlist(balance_stats)
     ##                 b1                 b2               beta           cherries 
     ##       5.339845e+01       5.719727e+00       1.193623e+00       3.200000e+01 
     ##            colless       colless_corr       colless_like       colless_quad 
-    ##       2.570000e+02       5.297877e-02       3.278606e+02       4.235000e+03 
+    ##       2.570000e+02       5.297877e-02       3.987213e+02       4.235000e+03 
     ##           diameter    double_cherries   eigen_centrality         ew_colless 
     ##       2.000000e+01       5.000000e+00       2.833317e-01       4.607934e-01 
     ##         four_prong             i_stat          il_number    imbalance_steps 
