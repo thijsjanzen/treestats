@@ -8,6 +8,8 @@ test_that("usage", {
     }
 
     standard_test(treestats::colless_like, ref_func)
+    # for binary trees, colless is equal:
+    standard_test(treestats::colless_like, treestats::colless)
   }
 })
 

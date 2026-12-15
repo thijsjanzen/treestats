@@ -185,7 +185,8 @@ struct node_binary {
 
   template <typename FUN>
   double set_fsize(FUN f_fn) {
-    f_size = f_fn(2);
+    int out_degree = (daughter1 != nullptr) + (daughter2 != nullptr);
+    f_size = f_fn(out_degree);
     if (daughter1) f_size += daughter1->set_fsize(f_fn);
     if (daughter2) f_size += daughter2->set_fsize(f_fn);
     return f_size;
@@ -479,7 +480,8 @@ class depth_tree : public tree_base {
     double s = 0;
     for (size_t i = root_no + 1; i < tree.size(); ++i) {
       double k = static_cast<double>(tree[i].num_extant_tips);
-      s += 1.0 / (1.0 * k * (k + 1)); // overflow avoidance everything to double
+      // overflow avoidance everything to double
+      s += 1.0 / (1.0 * k * (k + 1));
     }
     return s;
   }
