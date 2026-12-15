@@ -17,3 +17,4 @@ docs/
 .DS_Store
 .RDataTmp1
 .RDataTmp2
+*.patch
