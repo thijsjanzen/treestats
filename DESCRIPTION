@@ -29,7 +29,7 @@ LinkingTo:
 Imports:
     ape,
     nloptr,
-   treebalance (>= 1.2.2),
+    treebalance (>= 1.2.2),
     DDD,
     RSpectra
 Suggests:
