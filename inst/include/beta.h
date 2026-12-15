@@ -157,8 +157,9 @@ class betastat {
     xn[2] = 1.0;
     xn[3] = 0.5;
 
-    sn[2] = expf(calc_i_n_b_l(1, 2, b));
-    sn[3] = expf(calc_i_n_b_l(1, 3, b)) + expf(calc_i_n_b_l(2, 3, b));
+    // exp, not expf: single precision here makes the likelihood jagged
+    sn[2] = std::exp(calc_i_n_b_l(1, 2, b));
+    sn[3] = std::exp(calc_i_n_b_l(1, 3, b)) + std::exp(calc_i_n_b_l(2, 3, b));
 
     if (max_n_ >= 3) {
       for (int n = 3; n < max_n_; ++n) {
@@ -180,10 +181,10 @@ class betastat {
   }
 
   /// ltable member functions
-  // For each unique branching time (youngest first), the numbers of extant
-  // tips on both sides of the split, counting only daughters born strictly
-  // later. One backward pass in O(n log n): count[r] holds the extant tips of
-  // the lineage in row r plus all its daughters processed so far.
+  // For each unique branching time (youngest first), the numbers of tips
+  // (extant and extinct) on both sides of the split, counting only daughters
+  // born strictly later. One backward pass in O(n log n): count[r] holds the
+  // tips of the lineage in row r plus all its daughters processed so far.
   // Rows sharing a branching time are handled as one group, as before: two
   // rows form a pair (e.g. the crown), one row splits from its parent, and
   // groups of other sizes get {0, 0}.
@@ -194,8 +195,9 @@ class betastat {
       return static_cast<size_t>(std::abs(static_cast<long long>(id))) - 1;
     };
 
-    std::vector< int > count(n, 0);
-    for (size_t r = 0; r < n; ++r) count[r] = (lt_[r][3] == -1) ? 1 : 0;
+    // every row is one lineage ending in a tip, extant or extinct, as in
+    // the phylo version, where extinct tips are ordinary tips
+    std::vector< int > count(n, 1);
 
     // row indices sorted by branching time, youngest first (stable, so rows
     // with equal times keep their original order)
@@ -220,14 +222,10 @@ class betastat {
         lr[1] = count[row_of(lt_[order[g]][1])];
       }
       if (lr[0] > lr[1]) std::swap(lr[0], lr[1]);
-      // a split with no extant tips on one side (extinct lineages) is not a
-      // split in the tree of extant species: skip it
-      if (lr[0] > 0) {
-        const int total_num_lin = lr[0] + lr[1];
-        if (total_num_lin > max_n_) max_n_ = total_num_lin;
-        n_.push_back(total_num_lin);
-        lr_.push_back(lr);
-      }
+      const int total_num_lin = lr[0] + lr[1];
+      if (total_num_lin > max_n_) max_n_ = total_num_lin;
+      n_.push_back(total_num_lin);
+      lr_.push_back(lr);
 
       // only now add this group's lineages to their parents, so that splits
       // at the same time do not count each other
@@ -239,6 +237,10 @@ class betastat {
     }
   }
 };
+
+// Lower limit of beta. The likelihood is NaN at exactly -2 (lgamma(0)), but
+// has a finite limit there, so the optimizer stops just above it.
+constexpr double beta_lower_limit = -2.0 + 1e-6;
 
 // Data passed to the nlopt objective. nlopt is C code, so no exception may
 // propagate through it: the objective stores any exception here, stops the
@@ -254,7 +256,10 @@ inline double objective(unsigned int n, const double* x, double*,
                         void* func_data) {
   auto psd = reinterpret_cast<nlopt_f_data*>(func_data);
   try {
-    return -psd->b.calc_likelihood(x[0]);
+    const double ll = psd->b.calc_likelihood(x[0]);
+    // e.g. at beta = -2 exactly, lgamma(0) makes the likelihood NaN; a NaN
+    // breaks the simplex comparisons, so report it as a very poor value
+    return std::isfinite(ll) ? -ll : HUGE_VAL;
   } catch (...) {
     psd->error = std::current_exception();
     nlopt_force_stop(psd->opt);
@@ -285,14 +290,11 @@ double calc_beta(const T& edge,
                  double abs_tol,
                  double rel_tol) {
   nlopt_algorithm algo;
-  double init_val = -1.9;
+  const double init_val = -1.9;
   if (algorithm == "subplex") {
     algo = NLOPT_LN_SBPLX;
   } else if (algorithm == "simplex") {
     algo = NLOPT_LN_NELDERMEAD;
-  } else if (algorithm == "COBYLA") {
-    algo = NLOPT_LN_COBYLA;
-    init_val = 0.01;
   } else {
     throw std::invalid_argument("no algorithm chosen");
   }

@@ -28,12 +28,10 @@ test_that("usage", {
 
     # test methods
     comp_methods <- function(sim_tree) {
-      beta1 <- treestats::beta_statistic(sim_tree, algorithm = "COBYLA")
-      beta2 <- treestats::beta_statistic(sim_tree, algorithm = "subplex")
+      beta1 <- treestats::beta_statistic(sim_tree, algorithm = "subplex")
       beta3 <- treestats::beta_statistic(sim_tree, algorithm = "simplex")
       beta4 <- apTreeshape::maxlik.betasplit(sim_tree)$max_lik
       testthat::expect_equal(beta1, beta4, tolerance = 0.1)
-      testthat::expect_equal(beta1, beta2, tolerance = 0.1)
       testthat::expect_equal(beta1, beta3, tolerance = 0.1)
 
       ltab <- treestats::phylo_to_l(sim_tree)
@@ -70,6 +68,9 @@ test_that("abuse", {
   testthat::expect_error(
     treestats::beta_statistic(phy = focal_tree, algorithm = "none"),
     "no algorithm chosen")
+  testthat::expect_error(
+    treestats::beta_statistic(phy = focal_tree, algorithm = "COBYLA"),
+    "no algorithm chosen")
 
   focal_tree <- ape::rphylo(n = 2, birth = 1, death = 0)
 
@@ -80,11 +81,17 @@ test_that("abuse", {
   test_abuse(treestats::beta_statistic)
 })
 
-test_that("ltable with extinct lineages: beta of the extant tree", {
+test_that("ltable with extinct lineages: same as the phylo", {
+  # both inputs give the same splits and likelihood; results differ only by
+  # optimizer stopping points
   set.seed(8)
-  phy <- ape::rphylo(n = 100, birth = 1, death = 0.4, fossils = TRUE)
-  a1 <- treestats::beta_statistic(treestats::phylo_to_l(phy))
-  a2 <- treestats::beta_statistic(ape::drop.fossil(phy))
-  # differences only from optimizer tolerance
-  testthat::expect_lt(abs(a1 - a2), 0.05)
+  for (i in 1:5) {
+    phy <- ape::rphylo(n = 100, birth = 1, death = 0.4, fossils = TRUE)
+    ltab <- treestats::phylo_to_l(phy)
+    for (alg in c("subplex", "simplex")) {
+      a1 <- treestats::beta_statistic(ltab, algorithm = alg)
+      a2 <- treestats::beta_statistic(phy, algorithm = alg)
+      testthat::expect_lt(abs(a1 - a2), 0.01)
+    }
+  }
 })

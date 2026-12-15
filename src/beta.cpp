@@ -40,7 +40,7 @@ double calc_beta_cpp(const Rcpp::List& phy,
                      static_cast<int>(edge(i, 1))};
   }
 
-  return calc_beta(local_edge, -2.0, upper_lim, algorithm, abs_tol, rel_tol);
+  return calc_beta(local_edge, beta_lower_limit, upper_lim, algorithm, abs_tol, rel_tol);
 }
 
 
@@ -61,5 +61,5 @@ double calc_beta_ltable_cpp(const Rcpp::NumericMatrix& ltable,
     ltab[i] = {ltable(i, 0), ltable(i, 1), ltable(i, 2), ltable(i, 3)};
   }
 
-  return calc_beta(ltab, -2.0, upper_lim, algorithm, abs_tol, rel_tol);
+  return calc_beta(ltab, beta_lower_limit, upper_lim, algorithm, abs_tol, rel_tol);
 }
