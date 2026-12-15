@@ -293,6 +293,10 @@ outer_cpp <- function(xx, x, sd) {
     .Call('_treestats_outer_cpp', PACKAGE = 'treestats', xx, x, sd)
 }
 
+kde_grid_cpp <- function(from, to, n_grid, x, sd) {
+    .Call('_treestats_kde_grid_cpp', PACKAGE = 'treestats', from, to, n_grid, x, sd)
+}
+
 calc_mpd_cpp <- function(edge, el) {
     .Call('_treestats_calc_mpd_cpp', PACKAGE = 'treestats', edge, el)
 }
@@ -419,5 +423,9 @@ calc_c_k_dist_cpp <- function(tree_edge) {
 
 weighl1_dist_cpp <- function(tree_edge) {
     .Call('_treestats_weighl1_dist_cpp', PACKAGE = 'treestats', tree_edge)
+}
+
+min_adj_eigen_cpp <- function(phy) {
+    .Call('_treestats_min_adj_eigen_cpp', PACKAGE = 'treestats', phy)
 }
 

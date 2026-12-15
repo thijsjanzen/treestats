@@ -47,12 +47,15 @@ Rcpp::NumericVector get_eigen_values_arma_cpp(const Rcpp::List& phy) {
   arma::vec eigvals;
   arma::eig_sym(eigvals, A);
 
-  Rcpp::NumericVector out;
+  // collect in a std::vector: Rcpp::NumericVector::push_back copies the
+  // whole vector on every call
+  std::vector< double > out;
+  out.reserve(eigvals.n_elem);
   for (const auto& i : eigvals) {
     if (i >= 1) out.push_back(i);
   }
 
-  return out;
+  return Rcpp::wrap(out);
 }
 
 // [[Rcpp::export]]
@@ -98,3 +101,58 @@ Rcpp::NumericMatrix outer_cpp(const std::vector<double>& xx,
   }
   return out;
 }
+
+// Gaussian kernel density of x on an evenly spaced grid of n_grid points from
+// 'from' to 'to', i.e. rowMeans(outer_cpp(grid, x, sd)), without building the
+// n_grid x length(x) matrix.
+// Along an even grid, consecutive kernel values of one data point satisfy
+//   g[i + 1] = g[i] * r[i],  r[i + 1] = r[i] * exp(-h^2 / sd^2),
+// so after one exp() per data point each further value costs two
+// multiplications. Each data point is walked outwards from its nearest grid
+// point until its kernel drops below 1e-20 of the peak (beyond ~9.6 sd).
+// The recurrence is re-anchored with exact exp() calls every 128 steps, which
+// keeps the relative error near machine precision.
+// [[Rcpp::export]]
+std::vector<double> kde_grid_cpp(double from, double to, int n_grid,
+                                 const std::vector<double>& x, double sd) {
+  std::vector<double> y(n_grid, 0.0);
+  if (n_grid < 2 || x.empty()) return y;
+
+  const double h = (to - from) / (n_grid - 1);
+  const double c = 0.5 / (sd * sd);
+  const double q = std::exp(-2.0 * c * h * h);
+  const double cutoff = 1e-20;
+  const int reanchor = 128;
+
+  for (double xj : x) {
+    int i0 = static_cast<int>(std::lround((xj - from) / h));
+    i0 = std::max(0, std::min(n_grid - 1, i0));
+
+    // upwards (i0, i0 + 1, ...) and downwards (i0 - 1, i0 - 2, ...)
+    for (int dir : {1, -1}) {
+      int i = (dir == 1) ? i0 : i0 - 1;
+      int steps = 0;
+      double g = 0.0, r = 0.0;
+      while (i >= 0 && i < n_grid) {
+        if (steps % reanchor == 0) {
+          const double d = (from + i * h) - xj;
+          g = std::exp(-c * d * d);
+          r = std::exp(-c * (2.0 * d * dir * h + h * h));
+        } else {
+          g *= r;
+          r *= q;
+        }
+        if (g < cutoff && (from + i * h - xj) * dir > 0) break;
+        y[i] += g;
+        i += dir;
+        ++steps;
+      }
+    }
+  }
+
+  static const double inv_sqrt_2pi = 0.3989422804014327;
+  const double norm = inv_sqrt_2pi / (sd * x.size());
+  for (auto& v : y) v *= norm;
+  return y;
+}
+

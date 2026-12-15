@@ -853,6 +853,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// kde_grid_cpp
+std::vector<double> kde_grid_cpp(double from, double to, int n_grid, const std::vector<double>& x, double sd);
+RcppExport SEXP _treestats_kde_grid_cpp(SEXP fromSEXP, SEXP toSEXP, SEXP n_gridSEXP, SEXP xSEXP, SEXP sdSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type from(fromSEXP);
+    Rcpp::traits::input_parameter< double >::type to(toSEXP);
+    Rcpp::traits::input_parameter< int >::type n_grid(n_gridSEXP);
+    Rcpp::traits::input_parameter< const std::vector<double>& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type sd(sdSEXP);
+    rcpp_result_gen = Rcpp::wrap(kde_grid_cpp(from, to, n_grid, x, sd));
+    return rcpp_result_gen;
+END_RCPP
+}
 // calc_mpd_cpp
 double calc_mpd_cpp(const std::vector<int>& edge, const std::vector<double>& el);
 RcppExport SEXP _treestats_calc_mpd_cpp(SEXP edgeSEXP, SEXP elSEXP) {
@@ -1158,6 +1173,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// min_adj_eigen_cpp
+double min_adj_eigen_cpp(const Rcpp::List& phy);
+RcppExport SEXP _treestats_min_adj_eigen_cpp(SEXP phySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type phy(phySEXP);
+    rcpp_result_gen = Rcpp::wrap(min_adj_eigen_cpp(phy));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_beta_cpp", (DL_FUNC) &_treestats_calc_beta_cpp, 5},
@@ -1233,6 +1259,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_get_eigen_values_arma_cpp", (DL_FUNC) &_treestats_get_eigen_values_arma_cpp, 1},
     {"_treestats_prep_adj_mat", (DL_FUNC) &_treestats_prep_adj_mat, 3},
     {"_treestats_outer_cpp", (DL_FUNC) &_treestats_outer_cpp, 3},
+    {"_treestats_kde_grid_cpp", (DL_FUNC) &_treestats_kde_grid_cpp, 5},
     {"_treestats_calc_mpd_cpp", (DL_FUNC) &_treestats_calc_mpd_cpp, 2},
     {"_treestats_calc_var_mpd_cpp", (DL_FUNC) &_treestats_calc_var_mpd_cpp, 1},
     {"_treestats_calc_mntd_general_cpp", (DL_FUNC) &_treestats_calc_mntd_general_cpp, 1},
@@ -1259,6 +1286,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_max_clade_basis_ltable_cpp", (DL_FUNC) &_treestats_calc_max_clade_basis_ltable_cpp, 2},
     {"_treestats_calc_c_k_dist_cpp", (DL_FUNC) &_treestats_calc_c_k_dist_cpp, 1},
     {"_treestats_weighl1_dist_cpp", (DL_FUNC) &_treestats_weighl1_dist_cpp, 1},
+    {"_treestats_min_adj_eigen_cpp", (DL_FUNC) &_treestats_min_adj_eigen_cpp, 1},
     {NULL, NULL, 0}
 };
 

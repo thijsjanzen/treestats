@@ -79,10 +79,12 @@ laplacian_spectrum <- function(phy) {
       else bw(x)) * adjust
     xx <- seq(from, to, len = n)
 
-    mat <-  outer_cpp(xx, x, sd)
+    # equal to rowMeans(outer_cpp(xx, x, sd)), without the n x length(x)
+    # matrix
+    y <- kde_grid_cpp(from, to, n, x, sd)
 
     structure(list(x = xx,
-                   y = rowMeans(mat),
+                   y = y,
                    bw = sd,
                    call = match.call(),
                    n = length(x),
