@@ -2,20 +2,25 @@
 #' @description Calculates the eigenvalues of the Laplacian Matrix, where the
 #' Laplacian matrix is the matrix representation of a graph, in this case a
 #' phylogeny.
-#' When the R package \pkg{RSpectra} is available, a faster
-#' calculation can be used, which does not calculate all eigenvalues, but only
-#' the maximum and minimum. As such, when using this option, the vector of all
-#' eigenvalues is not returned.
+#' By default, only the minimum positive and the maximum eigenvalue are
+#' calculated, without building the matrix: for a tree, the number of
+#' eigenvalues below any value x follows from a single pass from the tips to
+#' the root (Jacobs & Trevisan 2011), so both eigenvalues are found by
+#' bisection, in O(n) memory and for trees of any size. Eigenvalues smaller
+#' than 1e-13 times the largest eigenvalue are treated as zero.
 #' @param phy phylo object or ltable
-#' @param use_rspectra boolean to indicate whether the helping package RSpectra
-#' should be used, in which case only the minimum and maximum values are
-#' returned, and not the full list of eigenvalues, which makes the computation
-#' much faster.
+#' @param use_rspectra if TRUE (default), only the minimum and maximum
+#' eigenvalues are calculated, with the fast method described above (despite
+#' the name, RSpectra is no longer needed for this). If FALSE, all eigenvalues
+#' are calculated from the full matrix and returned as well, which is slow.
 #' @param force_min deprecated and ignored: the minimum positive eigenvalue
-#' is now computed with a sparse matrix, for trees of any size.
+#' is now computed for trees of any size.
 #' @return List with the minimum and maximum eigenvalues
 #' @references  Chindelevitch, Leonid, et al. "Network science inspires novel
 #' tree shape statistics." Plos one 16.12 (2021): e0259877.
+#'
+#' Jacobs, David P., and Vilmar Trevisan. "Locating the eigenvalues
+#' of trees." Linear Algebra and its Applications 434.1 (2011): 81-88.
 #' @export
 minmax_laplace <- function(phy,
                            use_rspectra = TRUE,
@@ -32,29 +37,18 @@ minmax_laplace <- function(phy,
   }
   if (inherits(phy, "phylo")) {
 
-    if (!use_rspectra || !requireNamespace("RSpectra", quietly = TRUE)) {
+    # all eigenvalues: full matrix, slow
+    if (!use_rspectra) {
       return(slow_calc_minmax_laplace(phy))
     }
 
-    edges   <- phy$edge
-    lengths <- phy$edge.length
-    n_nodes <- max(edges)
-
-    matvec_fun <- function(x, args) {
-      Lx_tree_weighted(edges, lengths, x, n_nodes)
-    }
-
-    mat_size <- max(phy$edge)
-    max_val <- RSpectra::eigs_sym(matvec_fun,
-                                  n = mat_size,
-                                  k = 1,
-                                  which = "LA",
-                                  opts = list(retvec = FALSE))$values
-
-    sparse_mat <- sparse_tree_matrix(phy, laplacian = TRUE)
-    min_val <- min_positive_eigenvalue(sparse_mat, max_val)
-    return(list(min = min_val,
-                max = max_val))
+    # minimum and maximum: eigenvalue counting on the tree plus bisection,
+    # no matrix needed (see tree_eigen.h)
+    res <- minmax_laplace_cpp(phy)
+    if (is.nan(res$min)) res$min <- NA_real_
+    if (is.nan(res$max)) res$max <- NA_real_
+    return(list(min = res$min,
+                max = res$max))
   }
   stop("input object has to be phylo or ltable")
 }
@@ -85,35 +79,4 @@ slow_calc_minmax_laplace <- function(phy) {
   return(list("max" = max_val,
               "min" = min_val,
               "values" = eigen_vals))
-}
-
-# Sparse matrix representation of a phylogeny: the weighted adjacency matrix,
-# or the weighted Laplacian (degree matrix minus adjacency). A tree has only
-# ~2n nonzero entries, so this stays small for any tree size.
-sparse_tree_matrix <- function(phy, laplacian) {
-  n <- max(phy$edge)
-  # both triangles explicitly, so the result is a general dgCMatrix
-  adj <- Matrix::sparseMatrix(i = c(phy$edge[, 1], phy$edge[, 2]),
-                              j = c(phy$edge[, 2], phy$edge[, 1]),
-                              x = c(phy$edge.length, phy$edge.length),
-                              dims = c(n, n))
-  if (laplacian) adj <- Matrix::Diagonal(x = Matrix::rowSums(adj)) - adj
-  return(adj)
-}
-
-# Smallest strictly positive eigenvalue, via shift-invert. With a sparse
-# matrix, RSpectra uses a sparse LU decomposition. Two stages:
-# 1. a tiny shift relative to the largest eigenvalue locates the eigenvalue
-#    robustly (a fixed shift such as 1e-9 skips real eigenvalues below it,
-#    e.g. for trees with very short branches), but the nearly singular
-#    shifted matrix limits precision to ~1e-7;
-# 2. shifting to half that estimate separates it well from the zero
-#    eigenvalue and gives full precision.
-min_positive_eigenvalue <- function(sparse_mat, max_val) {
-  rough <- RSpectra::eigs_sym(sparse_mat, k = 1, which = "BE",
-                              sigma = 1e-12 * max_val,
-                              opts = list(retvec = FALSE))$values
-  RSpectra::eigs_sym(sparse_mat, k = 1, which = "BE",
-                     sigma = 0.5 * rough,
-                     opts = list(retvec = FALSE))$values
 }

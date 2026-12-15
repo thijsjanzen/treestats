@@ -361,10 +361,6 @@ Ax_tree <- function(edge, lengths, x, nNodes) {
     .Call('_treestats_Ax_tree', PACKAGE = 'treestats', edge, lengths, x, nNodes)
 }
 
-Lx_tree_weighted <- function(edge, w, x, nNodes) {
-    .Call('_treestats_Lx_tree_weighted', PACKAGE = 'treestats', edge, w, x, nNodes)
-}
-
 calc_sackin_cpp <- function(tree_edge, normalization) {
     .Call('_treestats_calc_sackin_cpp', PACKAGE = 'treestats', tree_edge, normalization)
 }
@@ -427,5 +423,9 @@ weighl1_dist_cpp <- function(tree_edge) {
 
 minmax_adj_cpp <- function(phy) {
     .Call('_treestats_minmax_adj_cpp', PACKAGE = 'treestats', phy)
+}
+
+minmax_laplace_cpp <- function(phy) {
+    .Call('_treestats_minmax_laplace_cpp', PACKAGE = 'treestats', phy)
 }
 
