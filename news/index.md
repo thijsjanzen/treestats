@@ -3,6 +3,8 @@
 ## Version 1.75.16
 
 - Added the Colless-like index.
+- Added clear error messages when using phylo_to_l on a tree without
+  branch lengths
 
 ## Version 1.74.16
 
