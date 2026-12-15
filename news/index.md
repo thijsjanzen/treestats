@@ -2,7 +2,8 @@
 
 ## Version 1.75.16
 
-- Added the Colless-like index.
+- Added the Colless-like index (this is especially usefull for
+  polytomous trees)
 - Added clear error messages when using phylo_to_l on a tree without
   branch lengths
 
