@@ -5,6 +5,11 @@ likelihood is now computed in double precision, the optimizer no longer
 fails near the lower bound of beta = -2, and ltables with extinct lineages
 give the same result as the corresponding phylo object.
 - beta_statistic, mntd and minmax_laplace are much faster for large trees.
+- minmax_adj: the minimum positive eigenvalue is now found without building a
+matrix (eigenvalue counting on the tree plus bisection), for trees of any
+size. This also fixes inaccurate minima for trees with very short branches.
+- laplacian_spectrum: the spectral density is computed without building a
+4096 x n matrix, which makes this step much faster.
 - Added the Colless-like index (this is especially usefull for polytomous trees)
 - Added clear error messages when using phylo_to_l on a tree without branch
 lengths

@@ -9,18 +9,26 @@
 #' When the R package \pkg{RSpectra} is available,
 #' a faster calculation can be used, which does not calculate all eigenvalues,
 #' but only the maximum and minimum. As such, when using this option,
-#' the vector of all eigenvalues is not returned.
+#' the vector of all eigenvalues is not returned. The maximum is then found
+#' with RSpectra, without building the matrix. The minimum positive eigenvalue
+#' is found without any matrix as well: for a tree, the number of eigenvalues
+#' below any value x follows from a single pass from the tips to the root
+#' (Jacobs & Trevisan 2011), so the eigenvalue is found by bisection, in
+#' O(n) memory and for trees of any size. Zero eigenvalues, which trees often
+#' have many of, do not affect the result. Eigenvalues smaller than 1e-13
+#' times the largest eigenvalue are treated as zero.
 #' @param phy phylo object or ltable
 #' @param use_rspectra boolean to indicate whether the helping package RSpectra
 #' should be used, in which case only the minimum and maximum values are
 #' returned
-#' @param force_min boolean to indicate whether or not to also calculate
-#' the minimum positive eigenvalue if the tree is larger than 23170 tips.
-#' Default is FALSE, as this can be very slow, but in some cases might be
-#' of interest.
+#' @param force_min deprecated and ignored: the minimum positive eigenvalue
+#' is now computed for trees of any size.
 #' @return List with the minimum and maximum eigenvalues
 #' @references  Chindelevitch, Leonid, et al. "Network science inspires novel
 #' tree shape statistics." Plos one 16.12 (2021): e0259877.
+#'
+#' Jacobs, David P., and Vilmar Trevisan. "Locating the eigenvalues
+#' of trees." Linear Algebra and its Applications 434.1 (2011): 81-88.
 #' @export
 minmax_adj <- function(phy, use_rspectra = TRUE, force_min = FALSE) {
   check_tree(phy,
@@ -52,39 +60,13 @@ minmax_adj <- function(phy, use_rspectra = TRUE, force_min = FALSE) {
                                     which = "LA",
                                     opts = list(retvec = FALSE))$values
 
-      if (mat_size > 46340) {  # floor(sqrt(2^31 - 1)))
-        if (force_min == TRUE) {
-          warning("calculating the minimum eigenvalue
-                   is very costly for large trees")
-          res <- RSpectra::eigs_sym(matvec_fun,
-                                    n = n_nodes,
-                                    # we don't need negative eigenvalues:
-                                    k = n_nodes / 2,
-                                    which = "SM",
-                                    opts = list(retvec = FALSE))$values
-          res <- res[round(res, 10) > 0]
-          res_min <- min(res)
-          return(list("max" = max_val,
-                      "min" = res_min))
-        } else {
-          warning("skipped calculating the minimum eigenvalue of the adjacency
-                  matrix, because the tree is too large")
-          return(list("max" = max_val))
-        }
-      } else {
-        # if the tree is not very large, then using the matrix is faster
-        lap_mat <- matrix(0, mat_size, mat_size)
-        lap_mat[phy$edge] <- phy$edge.length
-        lap_mat <- lap_mat + t(lap_mat)
+      # smallest positive eigenvalue: eigenvalue counting on the tree plus
+      # bisection, no matrix needed (see tree_eigen.h)
+      min_val <- min_adj_eigen_cpp(phy)
+      if (is.nan(min_val)) min_val <- NA_real_
 
-        # we can make use of RSpectra
-        min_val <- RSpectra::eigs_sym(lap_mat, k = 1, which = "BE",
-                                      sigma = 1e-9,
-                                      opts = list(retvec = FALSE))$values
-
-        return(list(min = min_val,
-                    max = max_val))
-      }
+      return(list(min = min_val,
+                  max = max_val))
     }
   }
 
