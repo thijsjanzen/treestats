@@ -25,3 +25,15 @@ test_that("usage", {
     testthat::expect_lt(mean(diff[, i]), 1e-6)
   }
 })
+
+test_that("missing branch lengths", {
+  phy <- ape::read.tree(text = "((a,b),(c,(d,e)));")
+  testthat::expect_error(treestats::phylo_to_l(phy), "no branch lengths")
+  testthat::expect_error(treestats::branching_times(phy), "no branch lengths")
+
+  phy$edge.length <- rep(1, 3)
+  testthat::expect_error(treestats::phylo_to_l(phy), "does not match")
+
+  phy$edge.length <- c(NA, rep(1, 7))
+  testthat::expect_error(treestats::phylo_to_l(phy), "NA values")
+})

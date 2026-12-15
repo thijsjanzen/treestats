@@ -30,33 +30,41 @@ inline double f_exp(int out_degree) {
   return std::exp(out_degree);
 }
 
-// Dissimilarity measures on a vector of f-sizes
-inline double dissim_mdm(const std::vector<double>& x) {
-  int k = x.size();
-  if (k < 2) return 0.0;
-  std::vector<double> sorted = x;
-  std::sort(sorted.begin(), sorted.end());
-  double med = (k % 2 == 0) ?
-  0.5 * (sorted[k/2 - 1] + sorted[k/2]) : sorted[k/2];
-  double s = 0.0;
-  for (double v : x) s += std::abs(v - med);
-  return s / k;
-}
+// Dissimilarity measures on a vector of f-sizes.
+// Functors (not free functions) so the compiler can inline them in the
+// templated loop. They take a scratch buffer by reference: mdm may reorder it.
+struct dissim_mdm {
+  double operator()(std::vector<double>& x) const {
+    const size_t k = x.size();
+    if (k < 2) return 0.0;
+    if (k == 2) return 0.5 * std::abs(x[0] - x[1]);   // binary fast path
+    std::sort(x.begin(), x.end());                     // in place, no copy
+    const double med = (k % 2 == 0) ?
+      0.5 * (x[k / 2 - 1] + x[k / 2]) : x[k / 2];
+    double s = 0.0;
+    for (double v : x) s += std::abs(v - med);
+    return s / k;
+  }
+};
 
-inline double dissim_var(const std::vector<double>& x) {
-  int k = x.size();
-  if (k < 2) return 0.0;
-  double mean = 0.0;
-  for (double v : x) mean += v;
-  mean /= k;
-  double s = 0.0;
-  for (double v : x) s += (v - mean) * (v - mean);
-  return s / (k - 1);
-}
+struct dissim_var {
+  double operator()(const std::vector<double>& x) const {
+    const size_t k = x.size();
+    if (k < 2) return 0.0;
+    double mean = 0.0;
+    for (double v : x) mean += v;
+    mean /= k;
+    double s = 0.0;
+    for (double v : x) s += (v - mean) * (v - mean);
+    return s / (k - 1);
+  }
+};
 
-inline double dissim_sd(const std::vector<double>& x) {
-  return std::sqrt(dissim_var(x));
-}
+struct dissim_sd {
+  double operator()(const std::vector<double>& x) const {
+    return std::sqrt(dissim_var()(x));
+  }
+};
 
 }    // namespace colless_like
 
@@ -192,10 +200,12 @@ struct node_binary {
     return f_size;
   }
 
-  std::vector<double> get_child_fsizes() const {
-    if (!daughter1 || !daughter2) return {};
-    return { daughter1->f_size,
-             daughter2->f_size };
+  // fills a caller-owned buffer: no allocation per node
+  void get_child_fsizes(std::vector<double>* out) const {
+    out->clear();
+    if (!daughter1 || !daughter2) return;
+    out->push_back(daughter1->f_size);
+    out->push_back(daughter2->f_size);
   }
 };
 
@@ -326,11 +336,11 @@ struct node_poly {
     return f_size;
   }
 
-  std::vector<double> get_child_fsizes() const {
-    if (daughters.size() < 2) return {};
-    std::vector<double> fsizes;
-    for (auto* d : daughters) fsizes.push_back(d->f_size);
-    return fsizes;
+  // fills a caller-owned buffer: no allocation per node
+  void get_child_fsizes(std::vector<double>* out) const {
+    out->clear();
+    if (daughters.size() < 2) return;
+    for (const auto* d : daughters) out->push_back(d->f_size);
   }
 };
 
@@ -586,24 +596,24 @@ class depth_tree : public tree_base {
 
   double colless_like(std::string f, std::string dissim) override {
     auto f_fn = (f == "exp") ? colless_like::f_exp : colless_like::f_ln;
-
     tree[root_no].set_fsize(f_fn);
 
+    // choose the dissimilarity once; each branch instantiates its own loop
+    if (dissim == "var") return colless_like_sum(colless_like::dissim_var());
+    if (dissim == "sd")  return colless_like_sum(colless_like::dissim_sd());
+    return colless_like_sum(colless_like::dissim_mdm());
+  }
+
+ private:
+  template <typename DISSIM>
+  double colless_like_sum(DISSIM dissim_fn) {
+    std::vector<double> buf;   // reused for every node
+    buf.reserve(2);
     double stat = 0.0;
     for (size_t i = root_no; i < tree.size(); ++i) {
-      auto& node = tree[i];
-      // collect f-sizes of children
-      std::vector<double> child_fsizes = node.get_child_fsizes();
-
-      if (child_fsizes.size() < 2) continue;
-
-      if (dissim == "var") {
-        stat += colless_like::dissim_var(child_fsizes);
-      } else if (dissim == "sd") {
-        stat += colless_like::dissim_sd(child_fsizes);
-      } else {   // default: mdm
-        stat += colless_like::dissim_mdm(child_fsizes);
-      }
+      tree[i].get_child_fsizes(&buf);
+      if (buf.size() < 2) continue;
+      stat += dissim_fn(buf);
     }
     return stat;
   }
