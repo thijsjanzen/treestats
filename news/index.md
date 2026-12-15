@@ -2,6 +2,14 @@
 
 ## Version 1.75.16
 
+- beta_statistic: the COBYLA algorithm has been removed, as it
+  occasionally stopped before reaching the optimum. The default is now
+  “subplex”. The likelihood is now computed in double precision, the
+  optimizer no longer fails near the lower bound of beta = -2, and
+  ltables with extinct lineages give the same result as the
+  corresponding phylo object.
+- beta_statistic, mntd and minmax_laplace are much faster for large
+  trees.
 - Added the Colless-like index (this is especially usefull for
   polytomous trees)
 - Added clear error messages when using phylo_to_l on a tree without

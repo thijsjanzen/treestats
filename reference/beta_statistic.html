@@ -90,7 +90,7 @@ The lower bound of the beta splitting parameter is -2.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">beta_statistic</span><span class="op">(</span></span>
 <span>  <span class="va">phy</span>,</span>
 <span>  upper_lim <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  algorithm <span class="op">=</span> <span class="st">"COBYLA"</span>,</span>
+<span>  algorithm <span class="op">=</span> <span class="st">"subplex"</span>,</span>
 <span>  abs_tol <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  rel_tol <span class="op">=</span> <span class="fl">1e-06</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -109,10 +109,8 @@ The lower bound of the beta splitting parameter is -2.</p>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
-<dd><p>optimization algorithm used, default is "COBYLA"
-(Constrained Optimization BY Linear Approximations), also available are
-"subplex" and "simplex". Subplex and Simplex seem to have difficulties with
-unbalanced trees, e.g. if beta &lt; 0.</p></dd>
+<dd><p>optimization algorithm used, either "subplex" (default)
+or "simplex" (Nelder-Mead).</p></dd>
 
 
 <dt id="arg-abs-tol">abs_tol<a class="anchor" aria-label="anchor" href="#arg-abs-tol"></a></dt>
@@ -141,11 +139,11 @@ Systematic biology 60.6 (2011): 735-746.</p>
 <span class="r-in"><span><span class="va">balanced_tree</span> <span class="op">&lt;-</span> <span class="fu">treestats</span><span class="fu">::</span><span class="fu"><a href="create_fully_balanced_tree.html">create_fully_balanced_tree</a></span><span class="op">(</span><span class="va">simulated_tree</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">unbalanced_tree</span> <span class="op">&lt;-</span> <span class="fu">treestats</span><span class="fu">::</span><span class="fu"><a href="create_fully_unbalanced_tree.html">create_fully_unbalanced_tree</a></span><span class="op">(</span><span class="va">simulated_tree</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">beta_statistic</span><span class="op">(</span><span class="va">balanced_tree</span><span class="op">)</span> <span class="co"># should be approximately 10</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9.999773</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 10</span>
 <span class="r-in"><span><span class="fu">beta_statistic</span><span class="op">(</span><span class="va">simulated_tree</span><span class="op">)</span> <span class="co"># should be near 0</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -0.2667676</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -0.2687663</span>
 <span class="r-in"><span><span class="fu">beta_statistic</span><span class="op">(</span><span class="va">unbalanced_tree</span><span class="op">)</span> <span class="co"># should be approximately -2</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -1.999999</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -21,7 +21,7 @@ parameter is -2.
 beta_statistic(
   phy,
   upper_lim = 10,
-  algorithm = "COBYLA",
+  algorithm = "subplex",
   abs_tol = 1e-04,
   rel_tol = 1e-06
 )
@@ -39,10 +39,8 @@ beta_statistic(
 
 - algorithm:
 
-  optimization algorithm used, default is "COBYLA" (Constrained
-  Optimization BY Linear Approximations), also available are "subplex"
-  and "simplex". Subplex and Simplex seem to have difficulties with
-  unbalanced trees, e.g. if beta \< 0.
+  optimization algorithm used, either "subplex" (default) or "simplex"
+  (Nelder-Mead).
 
 - abs_tol:
 
@@ -70,9 +68,9 @@ simulated_tree <- ape::rphylo(n = 100, birth = 1, death = 0)
 balanced_tree <- treestats::create_fully_balanced_tree(simulated_tree)
 unbalanced_tree <- treestats::create_fully_unbalanced_tree(simulated_tree)
 beta_statistic(balanced_tree) # should be approximately 10
-#> [1] 9.999773
+#> [1] 10
 beta_statistic(simulated_tree) # should be near 0
-#> [1] -0.2667676
+#> [1] -0.2687663
 beta_statistic(unbalanced_tree) # should be approximately -2
-#> [1] -2
+#> [1] -1.999999
 ```
