@@ -20,6 +20,8 @@
 #include <utility>
 #include <string>
 #include <vector>
+#include <exception>
+#include <stdexcept>
 #include <RcppArmadillo.h>
 
 
@@ -262,16 +264,42 @@ class betastat {
   }
 };
 
+// Data passed to the nlopt objective. nlopt is C code, so no exception may
+// propagate through it: the objective stores any exception here, stops the
+// optimizer, and calc_beta() rethrows it once nlopt_optimize() has returned.
 struct nlopt_f_data {
-  explicit nlopt_f_data(const betastat& b_in) : b(b_in) {
-  }
+  explicit nlopt_f_data(const betastat& b_in) : b(b_in) {}
   const betastat b;
+  nlopt_opt opt = nullptr;
+  std::exception_ptr error;
 };
 
-double objective(unsigned int n, const double* x, double*, void* func_data) {
+inline double objective(unsigned int n, const double* x, double*,
+                        void* func_data) {
   auto psd = reinterpret_cast<nlopt_f_data*>(func_data);
-  return(-psd->b.calc_likelihood(x[0]));
+  try {
+    return -psd->b.calc_likelihood(x[0]);
+  } catch (...) {
+    psd->error = std::current_exception();
+    nlopt_force_stop(psd->opt);
+    return HUGE_VAL;
+  }
 }
+
+// Owns an nlopt_opt and destroys it on every exit path, including a throw.
+class nlopt_handle {
+ public:
+  explicit nlopt_handle(nlopt_algorithm algo) : opt_(nlopt_create(algo, 1)) {
+    if (!opt_) throw std::runtime_error("could not create nlopt optimizer");
+  }
+  ~nlopt_handle() { nlopt_destroy(opt_); }
+  nlopt_handle(const nlopt_handle&) = delete;
+  nlopt_handle& operator=(const nlopt_handle&) = delete;
+  nlopt_opt get() const { return opt_; }
+
+ private:
+  nlopt_opt opt_;
+};
 
 template< class T>
 double calc_beta(const T& edge,
@@ -280,54 +308,45 @@ double calc_beta(const T& edge,
                  std::string algorithm,
                  double abs_tol,
                  double rel_tol) {
-  betastat beta_calc(edge);
-  // now we do optimization
+  nlopt_algorithm algo;
+  double init_val = -1.9;
+  if (algorithm == "subplex") {
+    algo = NLOPT_LN_SBPLX;
+  } else if (algorithm == "simplex") {
+    algo = NLOPT_LN_NELDERMEAD;
+  } else if (algorithm == "COBYLA") {
+    algo = NLOPT_LN_COBYLA;
+    init_val = 0.01;
+  } else {
+    throw std::invalid_argument("no algorithm chosen");
+  }
 
+  betastat beta_calc(edge);
   nlopt_f_data optim_data(beta_calc);
 
-  nlopt_opt opt;
-  bool algo_set = false;
-  double init_val = -1.9;
+  nlopt_handle opt(algo);
+  optim_data.opt = opt.get();
 
-  if (algorithm == "subplex") {
-    opt = nlopt_create(NLOPT_LN_SBPLX, static_cast<unsigned int>(1));
-    algo_set = true;
-  }
-  if (algorithm == "simplex") {
-    opt = nlopt_create(NLOPT_LN_NELDERMEAD, static_cast<unsigned int>(1));
-    algo_set = true;
-  }
-  if (algorithm == "COBYLA") {
-    opt = nlopt_create(NLOPT_LN_COBYLA, static_cast<unsigned int>(1));
-    algo_set = true;
-    init_val = 0.01;
-  }
-
-  if (!algo_set) {
-     throw std::runtime_error("no algorithm chosen");
-  }
-
-  double llim[1] = {static_cast<double>(lower_lim)};
-  double ulim[1] = {static_cast<double>(upper_lim)};
-
-  nlopt_set_lower_bounds(opt, llim);
-  nlopt_set_upper_bounds(opt, ulim);
-
-  nlopt_set_min_objective(opt, objective, &optim_data);
-
-  nlopt_set_xtol_rel(opt, rel_tol);
-  nlopt_set_ftol_abs(opt, abs_tol);
+  double llim[1] = {lower_lim};
+  double ulim[1] = {upper_lim};
+  nlopt_set_lower_bounds(opt.get(), llim);
+  nlopt_set_upper_bounds(opt.get(), ulim);
+  nlopt_set_min_objective(opt.get(), objective, &optim_data);
+  nlopt_set_xtol_rel(opt.get(), rel_tol);
+  nlopt_set_ftol_abs(opt.get(), abs_tol);
 
   std::vector<double> x = {init_val};
   double minf;
+  auto nloptresult = nlopt_optimize(opt.get(), x.data(), &minf);
 
-  auto nloptresult = nlopt_optimize(opt, &(x[0]), &minf);
+  // an exception thrown inside the objective: rethrow it now that we are
+  // back in C++ (opt is destroyed by nlopt_handle during unwinding)
+  if (optim_data.error) std::rethrow_exception(optim_data.error);
 
   if (nloptresult < 0) {
-    Rcpp::Rcout << "failure to optimize!\n";
+    Rcpp::warning("beta: optimization failed (nlopt code %d)",
+                  static_cast<int>(nloptresult));
   }
-
-  nlopt_destroy(opt);
 
   return x[0];  // beta
 }
