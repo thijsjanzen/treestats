@@ -73,6 +73,7 @@ struct node_binary {
   int dist_to_tips;     // for b1 statistic
   int num_extant_tips;  // for sackin related statistics
   double p;             // for b2 statistic
+  double f_size;        // for colless_like index
 
   node_binary() {
     depth = 0;
@@ -183,21 +184,17 @@ struct node_binary {
   }
 
   template <typename FUN>
-  double get_fsize(FUN f_fn) const {
-    // Δ_f(T_v) = Σ_{u in subtree} f(out_degree(u))
-    // out_degree of a leaf = 0, internal binary = 2
-    if (!daughter1 && !daughter2) return f_fn(0);  // leaf: out_degree = 0
-    double result = f_fn(2);  // this internal node: out_degree = 2
-    if (daughter1) result += daughter1->get_fsize(f_fn);
-    if (daughter2) result += daughter2->get_fsize(f_fn);
-    return result;
+  double set_fsize(FUN f_fn) {
+    f_size = f_fn(2);
+    if (daughter1) f_size += daughter1->set_fsize(f_fn);
+    if (daughter2) f_size += daughter2->set_fsize(f_fn);
+    return f_size;
   }
 
-  template <typename FUN>
-  std::vector<double> get_child_fsizes(FUN f_fn) const {
+  std::vector<double> get_child_fsizes() const {
     if (!daughter1 || !daughter2) return {};
-    return { daughter1->get_fsize(f_fn),
-             daughter2->get_fsize(f_fn) };
+    return { daughter1->f_size,
+             daughter2->f_size };
   }
 };
 
@@ -207,6 +204,7 @@ struct node_poly {
   int dist_to_tips;
   int num_extant_tips;
   double p;
+  double f_size;
 
   node_poly() {
     depth = 0;
@@ -321,18 +319,16 @@ struct node_poly {
   }
 
   template <typename FUN>
-  double get_fsize(FUN f_fn) const {
-    int deg = static_cast<int>(daughters.size());
-    double result = f_fn(deg);  // this node's contribution: f(out_degree)
-    for (auto* d : daughters) result += d->get_fsize(f_fn);
-    return result;
+  double set_fsize(FUN f_fn) {
+    f_size = f_fn(static_cast<int>(daughters.size()));
+    for (auto* d : daughters) f_size += d->set_fsize(f_fn);
+    return f_size;
   }
 
-  template <typename FUN>
-  std::vector<double> get_child_fsizes(FUN f_fn) const {
+  std::vector<double> get_child_fsizes() const {
     if (daughters.size() < 2) return {};
     std::vector<double> fsizes;
-    for (auto* d : daughters) fsizes.push_back(d->get_fsize(f_fn));
+    for (auto* d : daughters) fsizes.push_back(d->f_size);
     return fsizes;
   }
 };
@@ -588,12 +584,15 @@ class depth_tree : public tree_base {
 
   double colless_like(std::string f, std::string dissim) override {
     auto f_fn = (f == "exp") ? colless_like::f_exp : colless_like::f_ln;
+
+    tree[root_no].set_fsize(f_fn);
+
     double stat = 0.0;
     for (size_t i = root_no; i < tree.size(); ++i) {
       auto& node = tree[i];
       // collect f-sizes of children
-      std::vector<double> child_fsizes;
-      child_fsizes = node.get_child_fsizes(f_fn);
+      std::vector<double> child_fsizes = node.get_child_fsizes();
+
       if (child_fsizes.size() < 2) continue;
 
       if (dissim == "var") {
