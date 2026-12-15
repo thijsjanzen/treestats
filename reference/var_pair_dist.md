@@ -19,6 +19,11 @@ var_pair_dist(phy)
 
 Variance in pairwise distance
 
+## Details
+
+The population variance (divided by the number of tip pairs, n(n - 1)/2)
+is returned, not the sample variance returned by stats::var().
+
 ## References
 
 Webb, C., D. Ackerly, M. McPeek, and M. Donoghue. 2002. Phylogenies and
