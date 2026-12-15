@@ -27,3 +27,19 @@ test_that("unrooted", {
 test_that("wrong_object", {
   test_abuse(treestats::mntd)
 })
+
+test_that("non-ultrametric trees and polytomies: matches brute force", {
+  set.seed(5)
+  for (i in 1:10) {
+    phy <- ape::rtree(sample(5:100, 1))
+    if (i %% 2 == 0) {
+      p2 <- ape::di2multi(phy, tol = 0.1)
+      if (ape::is.rooted(p2)) phy <- p2
+    }
+    testthat::expect_equal(treestats::mntd(phy),
+                           treestats:::brute_mntd(phy))
+  }
+  phy <- ape::rphylo(n = 50, birth = 1, death = 0.4, fossils = TRUE)
+  testthat::expect_equal(treestats::mntd(treestats::phylo_to_l(phy)),
+                         treestats:::brute_mntd(phy))
+})

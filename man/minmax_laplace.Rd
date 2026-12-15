@@ -14,10 +14,8 @@ should be used, in which case only the minimum and maximum values are
 returned, and not the full list of eigenvalues, which makes the computation
 much faster.}
 
-\item{force_min}{boolean to indicate whether or not to also calculate
-the minimum positive eigenvalue if the tree is larger than 23170 tips.
-Default is FALSE, as this can be very slow, but in some cases might be
-of interest.}
+\item{force_min}{deprecated and ignored: the minimum positive eigenvalue
+is now computed with a sparse matrix, for trees of any size.}
 }
 \value{
 List with the minimum and maximum eigenvalues

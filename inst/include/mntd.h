@@ -14,6 +14,8 @@
 #include <vector>
 #include <array>
 #include <numeric>
+#include <limits>
+#include <algorithm>
 
 double calc_mntd_ltable(const ltable& ltable_) {
   std::vector<double> dist(ltable_.size() + 1, -1);
@@ -179,3 +181,86 @@ double calc_var_mpd_stat(
 
   return total_sum_sq / pairs - mean * mean;
 }
+
+// Mean nearest taxon distance for any rooted tree (ultrametric or not,
+// polytomies allowed), in O(n). Two passes over the tree:
+//   down[v]: distance from node v to the closest tip in its own subtree
+//   up[v]:   distance from node v to the closest tip outside its subtree
+// For a tip, up[tip] is the distance to its nearest other tip.
+// Node ids are 1-based as in ape: tips are 1..n_tips.
+inline double calc_mntd_general(
+    const std::vector< std::array< size_t, 2 >>& edge,
+    const std::vector< double >& el) {
+  const double inf = std::numeric_limits<double>::infinity();
+  size_t max_node = 0;
+  for (const auto& e : edge) max_node = std::max({max_node, e[0], e[1]});
+
+  std::vector< std::vector< size_t > > child_edges(max_node + 1);
+  std::vector< bool > is_child(max_node + 1, false);
+  for (size_t i = 0; i < edge.size(); ++i) {
+    child_edges[edge[i][0]].push_back(i);
+    is_child[edge[i][1]] = true;
+  }
+
+  size_t root = 0;
+  for (size_t v = 1; v <= max_node; ++v) {
+    if (!is_child[v] && !child_edges[v].empty()) { root = v; break; }
+  }
+  if (root == 0) return 0.0;
+
+  // pre-order (parents before children), iteratively to avoid deep recursion
+  std::vector< size_t > order;
+  order.reserve(max_node);
+  std::vector< size_t > stack = {root};
+  while (!stack.empty()) {
+    size_t v = stack.back();
+    stack.pop_back();
+    order.push_back(v);
+    for (size_t i : child_edges[v]) stack.push_back(edge[i][1]);
+  }
+
+  // pass 1 (children before parents): closest tip below
+  std::vector< double > down(max_node + 1, inf);
+  for (auto it = order.rbegin(); it != order.rend(); ++it) {
+    const size_t v = *it;
+    if (child_edges[v].empty()) {
+      down[v] = 0.0;   // a tip
+      continue;
+    }
+    for (size_t i : child_edges[v]) {
+      down[v] = std::min(down[v], el[i] + down[edge[i][1]]);
+    }
+  }
+
+  // pass 2 (parents before children): closest tip outside the subtree
+  std::vector< double > up(max_node + 1, inf);
+  for (size_t v : order) {
+    double best1 = inf, best2 = inf;
+    size_t best1_edge = edge.size();
+    for (size_t i : child_edges[v]) {
+      const double d = el[i] + down[edge[i][1]];
+      if (d < best1) {
+        best2 = best1;
+        best1 = d;
+        best1_edge = i;
+      } else if (d < best2) {
+        best2 = d;
+      }
+    }
+    for (size_t i : child_edges[v]) {
+      const double via_sibling = (i == best1_edge) ? best2 : best1;
+      up[edge[i][1]] = el[i] + std::min(up[v], via_sibling);
+    }
+  }
+
+  double sum = 0.0;
+  size_t n_tips = 0;
+  for (size_t v = 1; v <= max_node; ++v) {
+    if (child_edges[v].empty() && is_child[v]) {
+      sum += up[v];
+      ++n_tips;
+    }
+  }
+  return n_tips > 0 ? sum / n_tips : 0.0;
+}
+

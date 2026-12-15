@@ -20,6 +20,7 @@
 #include <utility>
 #include <string>
 #include <vector>
+#include <numeric>
 #include <exception>
 #include <stdexcept>
 #include <RcppArmadillo.h>
@@ -33,12 +34,6 @@ class betastat {
   }
 
   explicit betastat(const ltable& lt_in) : lt_(lt_in) {
-    for (auto i : lt_) {
-      brts_.push_back(i[0]);
-    }
-    std::sort(brts_.begin(), brts_.end());
-    brts_.erase(std::unique(brts_.begin(), brts_.end()),
-                 brts_.end());
     update_lr_matrix_ltable();
   }
 
@@ -51,7 +46,7 @@ class betastat {
       assert(index < sn.size() );
       ll[i] = calc_log_prob(i, sn[ index ], beta);
     }
-    double sumll = std::accumulate(ll.begin(), ll.end(), 0.f);
+    double sumll = std::accumulate(ll.begin(), ll.end(), 0.0);  // 0.0, not 0.f: sum in double
     return sumll;
   }
 
@@ -64,7 +59,6 @@ class betastat {
   std::vector< int > tiplist;
 
   const ltable lt_;
-  std::vector<double> brts_;
 
   int get_num_tips(const int& label,
                    const int& root_label) {
@@ -185,82 +179,64 @@ class betastat {
            lgamma(l + 1) - lgamma(r + 1) - log(sn);
   }
 
-  int find_species_in_ltable(int sp) {
-    for (int i = 0; i < static_cast<int>(lt_.size()); ++i) {
-      if (lt_[i][2] == sp) {
-        return i;
-      }
-    }
-    throw std::runtime_error("can't find species in ltable");
-    return -1;
-  }
-
-  std::vector<double> find_daughters(int sp,
-                                     double bt) {
-    std::vector< double > output;
-    for (auto i : lt_) {
-      if (i[0] < bt && i[1] == sp) {
-        output.push_back(i[2]);
-      }
-    }
-    return(output);
-  }
-
-  int get_total_num_lin(int sp,
-                           double bt) {
-    int index = find_species_in_ltable(sp);
-    int total_tips = 0;
-    if (index >= 0) {
-      if (lt_[index][3] == -1) {
-        total_tips = 1;
-      }
-    }
-
-    // now, we have to find daughters branching off
-    std::vector< double > daughters = find_daughters(sp, bt);
-    if (!daughters.empty())  {
-      for (auto d : daughters) {
-        total_tips += get_total_num_lin(static_cast<int>(d), bt);
-      }
-    }
-    return(total_tips);
-  }
-
-  std::vector< size_t > get_indices(double bt) {
-    std::vector< size_t > indices;
-    for (size_t i = 0; i < lt_.size(); ++i) {
-      if (lt_[i][0] == bt) {
-        indices.push_back(i);
-      }
-    }
-    return indices;
-  }
-
   /// ltable member functions
+  // For each unique branching time (youngest first), the numbers of extant
+  // tips on both sides of the split, counting only daughters born strictly
+  // later. One backward pass in O(n log n): count[r] holds the extant tips of
+  // the lineage in row r plus all its daughters processed so far.
+  // Rows sharing a branching time are handled as one group, as before: two
+  // rows form a pair (e.g. the crown), one row splits from its parent, and
+  // groups of other sizes get {0, 0}.
   void update_lr_matrix_ltable() {
     max_n_ = 0;
-    for (auto br : brts_) {
+    const size_t n = lt_.size();
+    auto row_of = [](double id) {
+      return static_cast<size_t>(std::abs(static_cast<long long>(id))) - 1;
+    };
+
+    std::vector< int > count(n, 0);
+    for (size_t r = 0; r < n; ++r) count[r] = (lt_[r][3] == -1) ? 1 : 0;
+
+    // row indices sorted by branching time, youngest first (stable, so rows
+    // with equal times keep their original order)
+    std::vector< size_t > order(n);
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&](size_t x, size_t y) {
+      return lt_[x][0] < lt_[y][0];
+    });
+
+    size_t g = 0;
+    while (g < n) {
+      size_t g_end = g;
+      while (g_end < n && lt_[order[g_end]][0] == lt_[order[g]][0]) ++g_end;
+      const size_t group_size = g_end - g;
+
       std::array<int, 2> lr = {0, 0};
-      std::vector< size_t > indices = get_indices(br);
-      if (indices.size() == 2) {
-        lr[0] = get_total_num_lin(lt_[indices[0]][2], br);
-        lr[1] = get_total_num_lin(lt_[indices[1]][2], br);
+      if (group_size == 2) {
+        lr[0] = count[row_of(lt_[order[g]][2])];
+        lr[1] = count[row_of(lt_[order[g + 1]][2])];
+      } else if (group_size == 1) {
+        lr[0] = count[row_of(lt_[order[g]][2])];
+        lr[1] = count[row_of(lt_[order[g]][1])];
       }
-      if (indices.size() == 1) {
-        lr[0] = get_total_num_lin(lt_[indices[0]][2], br);
-        lr[1] = get_total_num_lin(lt_[indices[0]][1], br);
+      if (lr[0] > lr[1]) std::swap(lr[0], lr[1]);
+      // a split with no extant tips on one side (extinct lineages) is not a
+      // split in the tree of extant species: skip it
+      if (lr[0] > 0) {
+        const int total_num_lin = lr[0] + lr[1];
+        if (total_num_lin > max_n_) max_n_ = total_num_lin;
+        n_.push_back(total_num_lin);
+        lr_.push_back(lr);
       }
 
-      if (lr[0] > lr[1]) {
-        std::swap(lr[0], lr[1]);
+      // only now add this group's lineages to their parents, so that splits
+      // at the same time do not count each other
+      for (size_t k = g; k < g_end; ++k) {
+        const size_t r = order[k];
+        if (lt_[r][1] != 0) count[row_of(lt_[r][1])] += count[r];
       }
-      int total_num_lin = lr[0] + lr[1];
-      if (total_num_lin > max_n_) max_n_ = total_num_lin;
-      n_.push_back(total_num_lin);
-      lr_.push_back(lr);
+      g = g_end;
     }
-
-    return;
   }
 };
 

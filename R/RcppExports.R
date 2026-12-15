@@ -301,6 +301,10 @@ calc_var_mpd_cpp <- function(phy) {
     .Call('_treestats_calc_var_mpd_cpp', PACKAGE = 'treestats', phy)
 }
 
+calc_mntd_general_cpp <- function(phy) {
+    .Call('_treestats_calc_mntd_general_cpp', PACKAGE = 'treestats', phy)
+}
+
 calc_mntd_cpp <- function(phy) {
     .Call('_treestats_calc_mntd_cpp', PACKAGE = 'treestats', phy)
 }

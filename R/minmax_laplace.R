@@ -11,10 +11,8 @@
 #' should be used, in which case only the minimum and maximum values are
 #' returned, and not the full list of eigenvalues, which makes the computation
 #' much faster.
-#' @param force_min boolean to indicate whether or not to also calculate
-#' the minimum positive eigenvalue if the tree is larger than 23170 tips.
-#' Default is FALSE, as this can be very slow, but in some cases might be
-#' of interest.
+#' @param force_min deprecated and ignored: the minimum positive eigenvalue
+#' is now computed with a sparse matrix, for trees of any size.
 #' @return List with the minimum and maximum eigenvalues
 #' @references  Chindelevitch, Leonid, et al. "Network science inspires novel
 #' tree shape statistics." Plos one 16.12 (2021): e0259877.
@@ -53,49 +51,15 @@ minmax_laplace <- function(phy,
                                   which = "LA",
                                   opts = list(retvec = FALSE))$values
 
-    if (mat_size > 46340) {  # floor(sqrt(2^31 - 1)))
-      if (force_min == TRUE) {
-        warning("calculating the minimum eigenvalue
-                   is very costly for large trees")
-        res <- RSpectra::eigs_sym(matvec_fun,
-                                  n = n_nodes,
-                                  # we don't need negative eigenvalues:
-                                  k = n_nodes / 2,
-                                  which = "SM",
-                                  opts = list(retvec = FALSE))$values
-        res <- res[round(res, 10) > 0]
-        res_min <- min(res)
-        return(list("max" = max_val,
-                    "min" = res_min))
-      } else {
-        warning("skipped calculating the minimum eigenvalue of the adjacency
-                  matrix, because the tree is too large")
-        return(list("max" = max_val))
-      }
-    } else {
-      # if the tree is not very large, then using the matrix is faster
-      lap_mat <- matrix(0, mat_size, mat_size)
-      lap_mat[phy$edge] <- phy$edge.length
-      lap_mat <- lap_mat + t(lap_mat)
-      degrees <- rowSums(lap_mat)
-      lap_mat <- diag(degrees) - lap_mat
-
-      # we can make use of RSpectra
-      min_val <- RSpectra::eigs_sym(lap_mat,
-                                    k = 1,
-                                    which = "BE",
-                                    sigma = 1e-9,
-                                    opts = list(retvec = FALSE))$values
-
-      return(list(min = min_val,
-                  max = max_val))
-    }
+    sparse_mat <- sparse_tree_matrix(phy, laplacian = TRUE)
+    min_val <- min_positive_eigenvalue(sparse_mat, max_val)
+    return(list(min = min_val,
+                max = max_val))
   }
   stop("input object has to be phylo or ltable")
 }
 
 
-#' @keywords internal
 slow_calc_minmax_laplace <- function(phy) {
 
   mat_size <- max(phy$edge)
@@ -121,4 +85,35 @@ slow_calc_minmax_laplace <- function(phy) {
   return(list("max" = max_val,
               "min" = min_val,
               "values" = eigen_vals))
+}
+
+# Sparse matrix representation of a phylogeny: the weighted adjacency matrix,
+# or the weighted Laplacian (degree matrix minus adjacency). A tree has only
+# ~2n nonzero entries, so this stays small for any tree size.
+sparse_tree_matrix <- function(phy, laplacian) {
+  n <- max(phy$edge)
+  # both triangles explicitly, so the result is a general dgCMatrix
+  adj <- Matrix::sparseMatrix(i = c(phy$edge[, 1], phy$edge[, 2]),
+                              j = c(phy$edge[, 2], phy$edge[, 1]),
+                              x = c(phy$edge.length, phy$edge.length),
+                              dims = c(n, n))
+  if (laplacian) adj <- Matrix::Diagonal(x = Matrix::rowSums(adj)) - adj
+  return(adj)
+}
+
+# Smallest strictly positive eigenvalue, via shift-invert. With a sparse
+# matrix, RSpectra uses a sparse LU decomposition. Two stages:
+# 1. a tiny shift relative to the largest eigenvalue locates the eigenvalue
+#    robustly (a fixed shift such as 1e-9 skips real eigenvalues below it,
+#    e.g. for trees with very short branches), but the nearly singular
+#    shifted matrix limits precision to ~1e-7;
+# 2. shifting to half that estimate separates it well from the zero
+#    eigenvalue and gives full precision.
+min_positive_eigenvalue <- function(sparse_mat, max_val) {
+  rough <- RSpectra::eigs_sym(sparse_mat, k = 1, which = "BE",
+                              sigma = 1e-12 * max_val,
+                              opts = list(retvec = FALSE))$values
+  RSpectra::eigs_sym(sparse_mat, k = 1, which = "BE",
+                     sigma = 0.5 * rough,
+                     opts = list(retvec = FALSE))$values
 }

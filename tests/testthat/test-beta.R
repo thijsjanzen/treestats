@@ -79,3 +79,12 @@ test_that("abuse", {
 
   test_abuse(treestats::beta_statistic)
 })
+
+test_that("ltable with extinct lineages: beta of the extant tree", {
+  set.seed(8)
+  phy <- ape::rphylo(n = 100, birth = 1, death = 0.4, fossils = TRUE)
+  a1 <- treestats::beta_statistic(treestats::phylo_to_l(phy))
+  a2 <- treestats::beta_statistic(ape::drop.fossil(phy))
+  # differences only from optimizer tolerance
+  testthat::expect_lt(abs(a1 - a2), 0.05)
+})

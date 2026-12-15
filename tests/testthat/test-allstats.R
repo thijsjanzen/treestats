@@ -26,6 +26,8 @@ test_that("usage", {
   testthat::expect_true(
     is.na(all_stats[names(all_stats) == "laplace_spectrum_g"]))
 
-  testthat::expect_true(is.na(all_stats[names(all_stats) == "min_laplace"]))
+  # the minimum Laplacian eigenvalue uses a sparse matrix, so it is
+  # available for large trees as well
+  testthat::expect_false(is.na(all_stats[names(all_stats) == "min_laplace"]))
   testthat::expect_true(is.na(all_stats[names(all_stats) == "min_adj"]))
 })
