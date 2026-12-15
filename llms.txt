@@ -59,6 +59,7 @@ The following summary statistics are included:
 | cherries | Topology | Yule | FALSE | FALSE | FALSE | YES | McKenzie et al., 1999 |
 | colless | Topology | Yule | TRUE | FALSE | TRUE | YES | Colless, 1982 |
 | colless_corr | Topology | None | TRUE | FALSE | TRUE | YES | Heard, 1992 |
+| colless_like | Topology | None | FALSE | FALSE | TRUE | YES | Mir et al., 2018 |
 | colless_quad | Topology | None | TRUE | FALSE | TRUE | YES | Bartoszek et al., 2021 |
 | crown_age | Br times | None | FALSE | FALSE | TRUE | YES |  |
 | diameter | Topology | None | FALSE | FALSE | FALSE | YES | Chindelevitch et al., 2021 |
@@ -71,8 +72,7 @@ The following summary statistics are included:
 | i_stat | Topology | None | TRUE | FALSE | TRUE | YES | Fusco & Cronk, 1995 |
 | il_number | Topology | Tips | FALSE | FALSE | TRUE | YES | Kendall et al., 2018 |
 | imbalance_steps | Topology | Tips | TRUE | FALSE | TRUE | YES | Janzen & Etienne, 2024 |
-| inv_branch_dist | Topo + br len | None | FALSE | TRUE | TRUE | YES | Williams et al. 2026 |
-| j_one | Topology | None | TRUE | FALSE | TRUE | YES | Lemant et al., 2022 |
+| j_one | Topology | None | FALSE | FALSE | TRUE | YES | Lemant et al., 2022 |
 | j_stat | Topo + br len | None | FALSE | FALSE | FALSE | NO | Izsák & Papp, 2000 |
 | laplace_spectrum_a | Topo + br len | None | FALSE | FALSE | FALSE | YES | Lewitus & Morlon, 2016 |
 | laplace_spectrum_e | Topo + br len | None | FALSE | FALSE | FALSE | YES | Lewitus & Morlon, 2016 |
@@ -91,9 +91,11 @@ The following summary statistics are included:
 | mean_branch_length | Topo + br len | None | FALSE | FALSE | TRUE | YES | Janzen & Etienne, 2017 |
 | mean_branch_length_ext | Topo + br len | None | FALSE | FALSE | TRUE | YES | Saulnier et al., 2017 |
 | mean_branch_length_int | Topo + br len | None | FALSE | FALSE | TRUE | YES | Saulnier et al., 2017 |
+| mean_inv_branch_dist | Topo + br len | None | FALSE | TRUE | TRUE | YES | Williams et al. 2026 |
 | min_adj | Topo + br len | None | FALSE | FALSE | FALSE | YES | Chindelevitch et al., 2021 |
 | min_laplace | Topo + br len | None | FALSE | FALSE | FALSE | YES | Chindelevitch et al., 2021 |
 | mntd | Topo + br len | None | FALSE | FALSE | FALSE | NO | Webb et al., 2002 |
+| modified_cherries | Topology | None | TRUE | FALSE | FALSE | YES | Kersting & Fischer, 2021 |
 | mpd | Topo + br len | Tips | FALSE | FALSE | FALSE | NO | Webb et al., 2002 |
 | mw_over_md | Topology | None | FALSE | FALSE | TRUE | YES | Colijn & Gardy, 2014 |
 | nltt_base | Br times | None | FALSE | TRUE | TRUE | YES | Janzen et al., 2015 |
@@ -119,6 +121,7 @@ The following summary statistics are included:
 | var_branch_length_int | Topo + br len | None | FALSE | FALSE | TRUE | YES | Saulnier et al., 2017 |
 | var_depth | Topology | Yule | FALSE | FALSE | TRUE | YES | Coronado et al., 2020 |
 | vpd | Topo + br len | None | FALSE | FALSE | FALSE | NO | Webb et al., 2002 |
+| weighted_l1_dist | Topology | None | TRUE | FALSE | TRUE | YES | Blum & François, 2005 |
 | wiener | Topo + br len | None | FALSE | FALSE | FALSE | YES | Chindelevitch et al., 2021 |
 
 ## C++ Library
