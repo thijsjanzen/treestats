@@ -9,7 +9,14 @@ minimum positive and maximum positive eigenvalues of the matrix.
 When the R package RSpectra is available,
 a faster calculation can be used, which does not calculate all eigenvalues,
 but only the maximum and minimum. As such, when using this option,
-the vector of all eigenvalues is not returned."><meta property="og:description" content="Calculates the eigenvalues of the Adjancency Matrix, where the
+the vector of all eigenvalues is not returned. The maximum is then found
+with RSpectra, without building the matrix. The minimum positive eigenvalue
+is found without any matrix as well: for a tree, the number of eigenvalues
+below any value x follows from a single pass from the tips to the root
+(Jacobs &amp;amp; Trevisan 2011), so the eigenvalue is found by bisection, in
+O(n) memory and for trees of any size. Zero eigenvalues, which trees often
+have many of, do not affect the result. Eigenvalues smaller than 1e-13
+times the largest eigenvalue are treated as zero."><meta property="og:description" content="Calculates the eigenvalues of the Adjancency Matrix, where the
 Adjacency matrix is a square matrix indicate whether pairs of vertices
 are adjacent or not on a graph - here, entries in the matrix indicate
 connections between nodes (and betweens nodes and tips). Entries in the
@@ -19,7 +26,14 @@ minimum positive and maximum positive eigenvalues of the matrix.
 When the R package RSpectra is available,
 a faster calculation can be used, which does not calculate all eigenvalues,
 but only the maximum and minimum. As such, when using this option,
-the vector of all eigenvalues is not returned."></head><body>
+the vector of all eigenvalues is not returned. The maximum is then found
+with RSpectra, without building the matrix. The minimum positive eigenvalue
+is found without any matrix as well: for a tree, the number of eigenvalues
+below any value x follows from a single pass from the tips to the root
+(Jacobs &amp;amp; Trevisan 2011), so the eigenvalue is found by bisection, in
+O(n) memory and for trees of any size. Zero eigenvalues, which trees often
+have many of, do not affect the result. Eigenvalues smaller than 1e-13
+times the largest eigenvalue are treated as zero."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -73,7 +87,14 @@ minimum positive and maximum positive eigenvalues of the matrix.
 When the R package <span class="pkg">RSpectra</span> is available,
 a faster calculation can be used, which does not calculate all eigenvalues,
 but only the maximum and minimum. As such, when using this option,
-the vector of all eigenvalues is not returned.</p>
+the vector of all eigenvalues is not returned. The maximum is then found
+with RSpectra, without building the matrix. The minimum positive eigenvalue
+is found without any matrix as well: for a tree, the number of eigenvalues
+below any value x follows from a single pass from the tips to the root
+(Jacobs &amp; Trevisan 2011), so the eigenvalue is found by bisection, in
+O(n) memory and for trees of any size. Zero eigenvalues, which trees often
+have many of, do not affect the result. Eigenvalues smaller than 1e-13
+times the largest eigenvalue are treated as zero.</p>
     </div>
 
     <div class="section level2">
@@ -96,10 +117,8 @@ returned</p></dd>
 
 
 <dt id="arg-force-min">force_min<a class="anchor" aria-label="anchor" href="#arg-force-min"></a></dt>
-<dd><p>boolean to indicate whether or not to also calculate
-the minimum positive eigenvalue if the tree is larger than 23170 tips.
-Default is FALSE, as this can be very slow, but in some cases might be
-of interest.</p></dd>
+<dd><p>deprecated and ignored: the minimum positive eigenvalue
+is now computed for trees of any size.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -110,6 +129,8 @@ of interest.</p></dd>
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chindelevitch, Leonid, et al. "Network science inspires novel
 tree shape statistics." Plos one 16.12 (2021): e0259877.</p>
+<p>Jacobs, David P., and Vilmar Trevisan. "Locating the eigenvalues
+of trees." Linear Algebra and its Applications 434.1 (2011): 81-88.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

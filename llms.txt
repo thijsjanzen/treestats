@@ -251,8 +251,6 @@ complicated simulation models.
   : Mean I statistic.
 - [`mean_pair_dist()`](https://thijsjanzen.github.io/treestats/reference/mean_pair_dist.md)
   : Mean Pairwise distance
-- [`min_adj_eigenvalue()`](https://thijsjanzen.github.io/treestats/reference/min_adj_eigenvalue.md)
-  : Smallest positive eigenvalue of the adjacency matrix
 - [`minmax_adj()`](https://thijsjanzen.github.io/treestats/reference/minmax_adj.md)
   : Adjancency Matrix properties
 - [`minmax_laplace()`](https://thijsjanzen.github.io/treestats/reference/minmax_laplace.md)
