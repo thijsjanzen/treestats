@@ -2,19 +2,8 @@ context("cherries")
 
 test_that("usage", {
   if (requireNamespace("phyloTop")) {
-    c1 <- treestats::cherries(extant_tree)
-    c2 <- phyloTop::cherries(extant_tree)
-    testthat::expect_equal(c1, c2)
-
-    c3 <- treestats::cherries(treestats::phylo_to_l(extant_tree))
-    testthat::expect_equal(c1, c3)
-
-    c1 <- treestats::cherries(complete_tree)
-    c2 <- phyloTop::cherries(complete_tree)
-    testthat::expect_equal(c1, c2)
-
-    c3 <- treestats::cherries(treestats::phylo_to_l(complete_tree))
-    testthat::expect_equal(c1, c3)
+    standard_test(treestats::cherries, phyloTop::cherries)
+    standard_test(treestats::cherries, treebalance::cherryI)
   }
 })
 

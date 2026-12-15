@@ -2,24 +2,12 @@ context("area per pair")
 
 test_that("usage", {
   if (requireNamespace("treebalance")) {
-    a1 <- treestats::area_per_pair(extant_tree)
-    a2 <- treebalance::areaPerPairI(extant_tree)
-    testthat::expect_equal(a1, a2)
+    standard_test(treestats::area_per_pair, treebalance::areaPerPairI)
+  }
+})
 
-    ltab <- treestats::phylo_to_l(extant_tree)
-    testthat::expect_equal(treestats::area_per_pair(extant_tree),
-                           treestats::area_per_pair(ltab))
-
-    # with extinct species:
-    a1 <- treestats::area_per_pair(complete_tree)
-    a2 <- treebalance::areaPerPairI(complete_tree)
-    testthat::expect_equal(a1, a2)
-
-    ltab <- treestats::phylo_to_l(complete_tree)
-    testthat::expect_equal(treestats::area_per_pair(complete_tree),
-                           treestats::area_per_pair(ltab))
-
-    # on polytomies
+test_that("polytomies", {
+  if (requireNamespace("treebalance")) {
     test_polytomies(treestats::area_per_pair, treebalance::areaPerPairI)
   }
 })

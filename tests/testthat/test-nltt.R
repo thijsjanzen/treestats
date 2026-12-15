@@ -6,7 +6,7 @@ test_that("usage", {
     tree1 <- ape::rphylo(n = 100, birth = 1, death = 0)
     tree2 <- ape::rphylo(n = 100, birth = 0.5, death = 0)
 
-    nltt <- treestats::nLTT(tree1, tree2)
+    nltt       <- treestats::nLTT(tree1, tree2)
     nltt_check <- nLTT::nLTTstat(tree1, tree2)
     testthat::expect_equal(nltt, nltt_check)
 
@@ -43,7 +43,7 @@ test_that("polytomies", {
   for (focal_tree in poly_trees) {
     if (ape::is.ultrametric(focal_tree)) {
       res <- try_stat(focal_tree, treestats::nLTT_base)
-     testthat::expect_true(!is.na(res))
+      testthat::expect_true(!is.na(res))
     }
   }
 })

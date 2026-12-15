@@ -6,7 +6,7 @@ test_that("usage", {
   }
 })
 
-test_that("usage", {
+test_that("usage2", {
   set.seed(5)
   focal_tree <- ape::rphylo(n = 4, birth = 1, death = 0)
   blum1 <- treestats::blum(focal_tree, log_base = 2)

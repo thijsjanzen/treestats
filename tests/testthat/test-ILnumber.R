@@ -2,19 +2,7 @@ context("IL number")
 
 test_that("usage", {
   if (requireNamespace("phyloTop")) {
-     c1 <- treestats::ILnumber(extant_tree)
-    c2 <- phyloTop::ILnumber(extant_tree)
-    testthat::expect_equal(c1, c2)
-
-    c3 <- treestats::ILnumber(treestats::phylo_to_l(extant_tree))
-    testthat::expect_equal(c1, c3)
-
-    c1 <- treestats::ILnumber(complete_tree)
-    c2 <- phyloTop::ILnumber(complete_tree)
-    testthat::expect_equal(c1, c2)
-
-    c3 <- treestats::ILnumber(treestats::phylo_to_l(complete_tree))
-    testthat::expect_equal(c1, c3)
+    standard_test(treestats::ILnumber, phyloTop::ILnumber)
   }
 })
 

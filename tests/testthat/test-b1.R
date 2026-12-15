@@ -2,22 +2,7 @@ context("b1")
 
 test_that("usage", {
   if (requireNamespace("treebalance")) {
-    a1 <- treestats::b1(extant_tree)
-    a2 <- treebalance::B1I(extant_tree)
-    testthat::expect_equal(a1, a2)
-
-    ltab <- treestats::phylo_to_l(extant_tree)
-    testthat::expect_equal(treestats::b1(extant_tree),
-                           treestats::b1(ltab))
-
-    # with extinct species:
-    a1 <- treestats::b1(complete_tree)
-    a2 <- treebalance::B1I(complete_tree)
-    testthat::expect_equal(a1, a2)
-
-    ltab <- treestats::phylo_to_l(complete_tree)
-    testthat::expect_equal(treestats::b1(complete_tree),
-                           treestats::b1(ltab))
+    standard_test(treestats::b1, treebalance::B1I)
   }
 })
 

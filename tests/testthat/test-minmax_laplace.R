@@ -1,6 +1,53 @@
 context("minmax_laplace")
 
 test_that("usage", {
+  if (requireNamespace("igraph")) {
+    test_func <- function(phy) {
+      df <- as.data.frame(cbind(phy$edge,
+                                weight = phy$edge.length))
+      g <- igraph::graph_from_data_frame(df, directed = FALSE)
+
+      lapl_mat <- igraph::laplacian_matrix(g,
+                                           normalization = "unnormalized",
+                                           sparse = FALSE)
+      ref <- eigen(lapl_mat)$values
+      ref <- round(ref, digits = 10)
+      return(ref)
+    }
+
+    min_ref <- function(phy) {
+      ref <- test_func(phy)
+      return(min(ref[ref > 1e-5]))
+    }
+    max_ref <- function(phy) {
+      return(max(test_func(phy)))
+    }
+
+    # ltables with extinct lineages trigger an intended warning in
+    # minmax_laplace(); mute only that one so other warnings still show
+    quiet_minmax <- function(phy) {
+      withCallingHandlers(
+        treestats::minmax_laplace(phy),
+        warning = function(w) {
+          if (grepl("extinct lineages are present", conditionMessage(w))) {
+            invokeRestart("muffleWarning")
+          }
+        })
+    }
+
+    min_treestats <- function(phy) {
+      return(quiet_minmax(phy)$min)
+    }
+    max_treestats <- function(phy) {
+      return(quiet_minmax(phy)$max)
+    }
+    standard_test(min_treestats, min_ref, tol = 1e-5)
+    standard_test(max_treestats, max_ref)
+
+    test_polytomies(min_treestats, min_ref, tol = 1e-5)
+    test_polytomies(max_treestats, max_ref)
+  }
+
   set.seed(42)
   focal_tree <- ape::rphylo(n = 5, birth = 1, death = 0)
 
@@ -62,66 +109,6 @@ test_that("usage", {
   testthat::expect_equal(ref$max, a2$max)
 })
 
-test_that("igraph", {
-  if (requireNamespace("igraph")) {
-    set.seed(42)
-    focal_tree <- ape::rphylo(n = 10, birth = 1, death = 0)
-
-    a1_1 <- treestats::minmax_laplace(focal_tree)
-
-    df <- as.data.frame(cbind(focal_tree$edge,
-                              weight = focal_tree$edge.length))
-    g <- igraph::graph_from_data_frame(df, directed = FALSE)
-
-    lapl_mat <- igraph::laplacian_matrix(g,
-                                         normalization = "unnormalized",
-                                         sparse = FALSE)
-    ref <- eigen(lapl_mat)$values
-    ref <- round(ref, digits = 10)
-
-    testthat::expect_equal(a1_1$min, min(ref[ref > 1e-5]))
-    testthat::expect_equal(a1_1$max, max(ref))
-  }
-})
-
-test_that("polytomies", {
-  if (requireNamespace("igraph")) {
-
-    test_func <- function(phy) {
-      df <- as.data.frame(cbind(phy$edge,
-                                weight = phy$edge.length))
-      g <- igraph::graph_from_data_frame(df, directed = FALSE)
-
-      lapl_mat <- igraph::laplacian_matrix(g,
-                                           normalization = "unnormalized",
-                                           sparse = FALSE)
-      ref <- eigen(lapl_mat)$values
-      ref <- round(ref, digits = 10)
-      return(ref)
-    }
-
-    min_ref <- function(phy) {
-      ref <- test_func(phy)
-      return(min(ref[ref > 1e-5]))
-    }
-    max_ref <- function(phy) {
-      return(max(test_func(phy)))
-    }
-
-    min_treestats <- function(phy) {
-      res <- treestats::minmax_laplace(phy)
-      return(res$min)
-    }
-    max_treestats <- function(phy) {
-      res <- treestats::minmax_laplace(phy)
-      return(res$max)
-    }
-
-
-    test_polytomies(min_treestats, min_ref, tol = 1e-5)
-    test_polytomies(max_treestats, max_ref)
-  }
-})
 
 test_that("wrong_object", {
   test_abuse(treestats::minmax_laplace)

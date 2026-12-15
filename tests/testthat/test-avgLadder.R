@@ -1,7 +1,6 @@
 context("avgLadder")
 
 test_that("usage", {
-
   if (requireNamespace("phyloTop")) {
     standard_test(treestats::avg_ladder, phyloTop::avgLadder)
   }

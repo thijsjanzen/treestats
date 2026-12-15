@@ -2,25 +2,7 @@ context("ew_colless")
 
 test_that("usage", {
   if (requireNamespace("treebalance")) {
-
-    colless <- treestats::ew_colless(extant_tree)
-    colless_check <- treebalance::ewCollessI(extant_tree)
-    testthat::expect_equal(colless, colless_check)
-
-    focal_ltab <- treestats::phylo_to_l(extant_tree)
-
-    colless <- treestats::ew_colless(focal_ltab)
-    testthat::expect_equal(colless, colless_check)
-
-    ## with extinct lineages:
-    colless <- treestats::ew_colless(complete_tree)
-    colless_check <- treebalance::ewCollessI(complete_tree)
-    testthat::expect_equal(colless, colless_check)
-
-    focal_ltab <- treestats::phylo_to_l(complete_tree)
-
-    colless <- treestats::ew_colless(focal_ltab)
-    testthat::expect_equal(colless, colless_check)
+    standard_test(treestats::ew_colless, treebalance::ewCollessI)
   }
 })
 

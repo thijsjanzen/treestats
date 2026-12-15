@@ -2,26 +2,19 @@ context("mean pair distance")
 
 test_that("usage", {
   if (requireNamespace("picante")) {
-    a1 <- treestats::mean_pair_dist(extant_tree)
 
-    n <- length(extant_tree$tip.label)
-    sample_mat <- matrix(data = 1, nrow = n, ncol = n)
-    colnames(sample_mat) <- extant_tree$tip.label
+    test_func <- function(phy) {
+      n <- length(phy$tip.label)
+      sample_mat <- matrix(data = 1, nrow = n, ncol = n)
+      colnames(sample_mat) <- phy$tip.label
 
-    a2 <- picante::mpd(sample_mat, cophenetic(extant_tree),
-                       abundance.weighted = FALSE)[[1]]
-    testthat::expect_equal(a1, a2)
+      a2 <- picante::mpd(sample_mat, cophenetic(phy),
+                         abundance.weighted = FALSE)[[1]]
+      return(a2)
+    }
 
-    ltab <- treestats::phylo_to_l(extant_tree)
-    testthat::expect_equal(treestats::mean_pair_dist(extant_tree),
-                           treestats::mean_pair_dist(ltab))
-  }
-})
-
-test_that("polytomies", {
-  for (focal_tree in poly_trees) {
-    res <- treestats::mean_pair_dist(focal_tree)
-    testthat::expect_true(!is.na(res))
+    standard_test(treestats::mean_pair_dist, test_func)
+    test_polytomies(treestats::mean_pair_dist, test_func)
   }
 })
 

@@ -2,37 +2,16 @@ context("colless_quad")
 
 test_that("usage", {
   if (requireNamespace("treebalance")) {
-    colless_c <- treestats::colless_quad(extant_tree)
-    colless_check <- treebalance::collessI(extant_tree, method = "quadratic")
-    testthat::expect_equal(colless_c, colless_check)
+    ref_func <- function(phy) treebalance::collessI(phy, method = "quadratic")
 
-    # now, using ltable:
-    focal_ltab <- treestats::phylo_to_l(extant_tree)
-
-    colless_cl <- treestats::colless_quad(focal_ltab)
-    testthat::expect_equal(colless_cl, colless_check)
-
-    ## with extinct lineages:
-
-    colless_c <- treestats::colless_quad(complete_tree)
-    colless_check <- treebalance::collessI(complete_tree, method = "quadratic")
-    testthat::expect_equal(colless_c, colless_check)
-
-    focal_ltab <- treestats::phylo_to_l(complete_tree)
-
-    colless_cl <- treestats::colless_quad(focal_ltab)
-    testthat::expect_equal(colless_cl, colless_check)
+    standard_test(treestats::colless_quad, ref_func)
   }
 })
 
 test_that("polytomies", {
   if (requireNamespace("treebalance")) {
-
-    test_func <- function(phy) {
-      treebalance::collessI(phy, method = "quadratic")
-    }
-
-    test_polytomies(treestats::colless_quad, test_func)
+    ref_func <- function(phy) treebalance::collessI(phy, method = "quadratic")
+    test_polytomies(treestats::colless_quad, ref_func)
   }
 })
 

@@ -1,7 +1,6 @@
 context("tot_path")
 
 test_that("usage", {
-
   if (requireNamespace("treebalance")) {
     standard_test(treestats::tot_path_length, treebalance::totPathLen)
 

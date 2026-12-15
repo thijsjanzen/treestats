@@ -2,19 +2,18 @@ context("entropy j")
 
 test_that("usage", {
   if (requireNamespace("picante")) {
-    a1 <- treestats::entropy_j(extant_tree)
 
-    n <- length(extant_tree$tip.label)
-    sample_mat <- matrix(data = 1, nrow = n, ncol = n)
-    colnames(sample_mat) <- extant_tree$tip.label
+    ref_func <- function(phy) {
+      n <- length(phy$tip.label)
+      sample_mat <- matrix(data = 1, nrow = n, ncol = n)
+      colnames(sample_mat) <- phy$tip.label
 
-    a2 <- picante::mpd(sample_mat, stats::cophenetic(extant_tree),
-                       abundance.weighted = FALSE)[[1]]
-    testthat::expect_equal(a1, a2 / n)
+      a2 <- picante::mpd(sample_mat, stats::cophenetic(phy),
+                         abundance.weighted = FALSE)[[1]]
+      return(a2 / n)
+    }
 
-    ltab <- treestats::phylo_to_l(extant_tree)
-    testthat::expect_equal(treestats::entropy_j(extant_tree),
-                           treestats::entropy_j(ltab))
+    standard_test(treestats::entropy_j, ref_func)
   }
 })
 
