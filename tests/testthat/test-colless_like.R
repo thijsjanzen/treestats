@@ -1,4 +1,4 @@
-context("colless_quad")
+context("colless_like")
 
 test_that("usage", {
   if (requireNamespace("treebalance")) {
@@ -8,8 +8,12 @@ test_that("usage", {
     }
 
     standard_test(treestats::colless_like, ref_func)
-    # for binary trees, colless is equal:
-    standard_test(treestats::colless_like, treestats::colless)
+
+    ref_func2 <- function(phy) {
+      treestats::colless(phy) * (1 + log(2 + exp(1))) / 2
+    }
+
+    standard_test(treestats::colless_like, ref_func2)
   }
 })
 
