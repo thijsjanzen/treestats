@@ -425,7 +425,7 @@ weighl1_dist_cpp <- function(tree_edge) {
     .Call('_treestats_weighl1_dist_cpp', PACKAGE = 'treestats', tree_edge)
 }
 
-min_adj_eigen_cpp <- function(phy) {
-    .Call('_treestats_min_adj_eigen_cpp', PACKAGE = 'treestats', phy)
+minmax_adj_cpp <- function(phy) {
+    .Call('_treestats_minmax_adj_cpp', PACKAGE = 'treestats', phy)
 }
 

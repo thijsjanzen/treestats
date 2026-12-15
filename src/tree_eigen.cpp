@@ -12,8 +12,10 @@
 #include "util.h"          // NOLINT [build/include_subdir]
 #include "tree_eigen.h"    // NOLINT [build/include_subdir]
 
+// smallest positive and largest eigenvalue of the weighted adjacency matrix
 // [[Rcpp::export]]
-double min_adj_eigen_cpp(const Rcpp::List& phy) {
+Rcpp::List minmax_adj_cpp(const Rcpp::List& phy) {
   tree_adjacency_spectrum spec(phy_to_edge(phy), phy_to_el(phy));
-  return spec.min_positive_eigenvalue();
+  return Rcpp::List::create(Rcpp::Named("min") = spec.min_positive_eigenvalue(),
+                            Rcpp::Named("max") = spec.max_eigenvalue());
 }

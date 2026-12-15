@@ -6,21 +6,19 @@
 #' adjacency matrix are weighted by branch length. Then, using the adjacency
 #' matrix, we calculate the spectral properties of the matrix, e.g. the
 #' minimum positive and maximum positive eigenvalues of the matrix.
-#' When the R package \pkg{RSpectra} is available,
-#' a faster calculation can be used, which does not calculate all eigenvalues,
-#' but only the maximum and minimum. As such, when using this option,
-#' the vector of all eigenvalues is not returned. The maximum is then found
-#' with RSpectra, without building the matrix. The minimum positive eigenvalue
-#' is found without any matrix as well: for a tree, the number of eigenvalues
-#' below any value x follows from a single pass from the tips to the root
-#' (Jacobs & Trevisan 2011), so the eigenvalue is found by bisection, in
-#' O(n) memory and for trees of any size. Zero eigenvalues, which trees often
-#' have many of, do not affect the result. Eigenvalues smaller than 1e-13
-#' times the largest eigenvalue are treated as zero.
+#' By default, only the minimum positive and the maximum eigenvalue are
+#' calculated, without building the matrix: for a tree, the number of
+#' eigenvalues below any value x follows from a single pass from the tips to
+#' the root (Jacobs & Trevisan 2011), so both eigenvalues are found by
+#' bisection, in O(n) memory and for trees of any size. Zero eigenvalues,
+#' which trees often have many of, do not affect the result. Eigenvalues
+#' smaller than 1e-13 times the largest eigenvalue are treated as zero.
 #' @param phy phylo object or ltable
-#' @param use_rspectra boolean to indicate whether the helping package RSpectra
-#' should be used, in which case only the minimum and maximum values are
-#' returned
+#' @param use_rspectra if TRUE (default), only the minimum and maximum
+#' eigenvalues are calculated, with the fast method described above (despite
+#' the name, RSpectra is no longer needed for this). If FALSE, all eigenvalues
+#' are calculated from the full matrix and returned as well, which is slow
+#' and limited to trees with fewer than 46341 nodes.
 #' @param force_min deprecated and ignored: the minimum positive eigenvalue
 #' is now computed for trees of any size.
 #' @return List with the minimum and maximum eigenvalues
@@ -41,33 +39,18 @@ minmax_adj <- function(phy, use_rspectra = TRUE, force_min = FALSE) {
   }
   if (inherits(phy, "phylo")) {
 
-    # when not using RSpectra, things are slow and restricted
-    if (!use_rspectra || !requireNamespace("RSpectra", quietly = TRUE)) {
+    # all eigenvalues: full matrix, slow and restricted in size
+    if (!use_rspectra) {
       return(slow_calc(phy))
-    } else {
-      edges   <- phy$edge
-      lengths <- phy$edge.length
-      n_nodes <- max(edges)
-
-      matvec_fun <- function(x, args) {
-        Ax_tree(edges, lengths, x, n_nodes)
-      }
-
-      mat_size <- max(phy$edge)
-      max_val <- RSpectra::eigs_sym(matvec_fun,
-                                    n = mat_size,
-                                    k = 1,
-                                    which = "LA",
-                                    opts = list(retvec = FALSE))$values
-
-      # smallest positive eigenvalue: eigenvalue counting on the tree plus
-      # bisection, no matrix needed (see tree_eigen.h)
-      min_val <- min_adj_eigen_cpp(phy)
-      if (is.nan(min_val)) min_val <- NA_real_
-
-      return(list(min = min_val,
-                  max = max_val))
     }
+
+    # minimum and maximum: eigenvalue counting on the tree plus bisection,
+    # no matrix needed (see tree_eigen.h)
+    res <- minmax_adj_cpp(phy)
+    if (is.nan(res$min)) res$min <- NA_real_
+    if (is.nan(res$max)) res$max <- NA_real_
+    return(list(min = res$min,
+                max = res$max))
   }
 
   stop("input object has to be phylo or ltable")

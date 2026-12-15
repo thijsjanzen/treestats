@@ -111,6 +111,24 @@ class tree_adjacency_spectrum {
     return 0.5 * (lo + hi);
   }
 
+  // Largest eigenvalue, by bisection: the smallest x with all eigenvalues
+  // below x. Returns NaN if the tree has no edges.
+  double max_eigenvalue(double rel_tol = 1e-14) {
+    if (upper_bound_ <= 0.0) return std::nan("");
+    const size_t num_nodes = post_order_.size();
+    double lo = 0.0;    // a tree with an edge has a positive eigenvalue
+    double hi = 1.01 * upper_bound_;
+    for (int iter = 0; iter < 200 && (hi - lo) > rel_tol * hi; ++iter) {
+      const double mid = 0.5 * (lo + hi);
+      if (count_below(mid) == num_nodes) {
+        hi = mid;
+      } else {
+        lo = mid;
+      }
+    }
+    return 0.5 * (lo + hi);
+  }
+
  private:
   std::vector< size_t > parent_;      // 0 for a root
   std::vector< double > w2_;          // squared length of the edge above

@@ -1173,14 +1173,14 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// min_adj_eigen_cpp
-double min_adj_eigen_cpp(const Rcpp::List& phy);
-RcppExport SEXP _treestats_min_adj_eigen_cpp(SEXP phySEXP) {
+// minmax_adj_cpp
+Rcpp::List minmax_adj_cpp(const Rcpp::List& phy);
+RcppExport SEXP _treestats_minmax_adj_cpp(SEXP phySEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::List& >::type phy(phySEXP);
-    rcpp_result_gen = Rcpp::wrap(min_adj_eigen_cpp(phy));
+    rcpp_result_gen = Rcpp::wrap(minmax_adj_cpp(phy));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1286,7 +1286,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_max_clade_basis_ltable_cpp", (DL_FUNC) &_treestats_calc_max_clade_basis_ltable_cpp, 2},
     {"_treestats_calc_c_k_dist_cpp", (DL_FUNC) &_treestats_calc_c_k_dist_cpp, 1},
     {"_treestats_weighl1_dist_cpp", (DL_FUNC) &_treestats_weighl1_dist_cpp, 1},
-    {"_treestats_min_adj_eigen_cpp", (DL_FUNC) &_treestats_min_adj_eigen_cpp, 1},
+    {"_treestats_minmax_adj_cpp", (DL_FUNC) &_treestats_minmax_adj_cpp, 1},
     {NULL, NULL, 0}
 };
 
