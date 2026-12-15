@@ -28,10 +28,8 @@ minmax_laplace(phy, use_rspectra = TRUE, force_min = FALSE)
 
 - force_min:
 
-  boolean to indicate whether or not to also calculate the minimum
-  positive eigenvalue if the tree is larger than 23170 tips. Default is
-  FALSE, as this can be very slow, but in some cases might be of
-  interest.
+  deprecated and ignored: the minimum positive eigenvalue is now
+  computed with a sparse matrix, for trees of any size.
 
 ## Value
 

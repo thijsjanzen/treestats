@@ -70,9 +70,9 @@ simulated_tree <- ape::rphylo(n = 100, birth = 1, death = 0)
 balanced_tree <- treestats::create_fully_balanced_tree(simulated_tree)
 unbalanced_tree <- treestats::create_fully_unbalanced_tree(simulated_tree)
 beta_statistic(balanced_tree) # should be approximately 10
-#> [1] 9.999957
+#> [1] 9.999773
 beta_statistic(simulated_tree) # should be near 0
-#> [1] -0.2638232
+#> [1] -0.2667676
 beta_statistic(unbalanced_tree) # should be approximately -2
 #> [1] -2
 ```

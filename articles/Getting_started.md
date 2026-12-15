@@ -89,7 +89,7 @@ unlist(balance_stats)
     ##      area_per_pair average_leaf_depth         avg_ladder     avg_vert_depth 
     ##       1.255859e+01       7.630000e+00       2.250000e+00       6.673367e+00 
     ##                 b1                 b2               beta           cherries 
-    ##       5.339845e+01       5.719727e+00       1.193623e+00       3.200000e+01 
+    ##       5.339845e+01       5.719727e+00       1.196567e+00       3.200000e+01 
     ##            colless       colless_corr       colless_like       colless_quad 
     ##       2.570000e+02       5.297877e-02       3.278606e+02       4.235000e+03 
     ##           diameter    double_cherries   eigen_centrality         ew_colless 
