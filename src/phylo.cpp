@@ -55,24 +55,24 @@ Rcpp::NumericMatrix phylo_to_l(const Rcpp::List& phy) {
    size_t nrow = ltab.size();
    Rcpp::NumericMatrix out(nrow, ncol);
    for (size_t i = 0; i < ltab.size(); ++i) {
-     for (size_t j = 0; j < ncol; ++j) {
-       out(i, j) = ltab[i][j];
-     }
+      for (size_t j = 0; j < ncol; ++j) {
+         out(i, j) = ltab[i][j];
+      }
    }
    return out;
 }
 
- // [[Rcpp::export]]
+// [[Rcpp::export]]
 std::string l_to_newick(const Rcpp::NumericMatrix& ltable_R,
-                         bool drop_extinct) {
+                        bool drop_extinct) {
    auto ltable_cpp = convert_to_ltable(ltable_R);
    auto newick_string = ltable_to_newick(ltable_cpp, drop_extinct);
    return newick_string;
 }
 
- // [[Rcpp::export]]
- double imbalance_steps_cpp(const Rcpp::NumericMatrix& ltable_R,
-                            bool normalization) {
+// [[Rcpp::export]]
+double imbalance_steps_cpp(const Rcpp::NumericMatrix& ltable_R,
+                           bool normalization) {
    auto ltable_cpp = convert_to_ltable(ltable_R);
    return imbal_steps::number_of_steps(ltable_cpp, normalization);
- }
+}
