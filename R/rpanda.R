@@ -29,9 +29,13 @@ skew_ness <- function(x) {
 #' Laplacian is represented by a \eqn{N x N} matrix. Where RPANDA relies on the
 #' package igraph to calculate the modified graph Laplacian, the treestats
 #' package uses C++ to directly calculate the different entries in the matrix.
-#' This makes the treestats implementation slightly faster, although the bulk of
-#' computation occurs in estimating the eigen values, where RcppArmadillo
-#' generates a bit of speed up.
+#' The eigenvalues are found without building the dense distance matrix: the
+#' inverse of the distance matrix of a tree is sparse plus a rank-one term
+#' (Bapat et al. 2005), so the number of eigenvalues below any value follows
+#' from one pass over the tree, and all eigenvalues are found by bisection.
+#' This takes O(N^2) time and O(N) memory, instead of O(N^3) time and
+#' O(N^2) memory. For trees with branches shorter than 1e-8 times the longest
+#' branch (including zero-length branches), the dense matrix is used.
 #' @param phy phy
 #' @return list with five components: 1) eigenvalues the vector of eigen
 #' values, 2) principal_eigenvalue the largest eigenvalue of the spectral
@@ -42,6 +46,9 @@ skew_ness <- function(x) {
 #' @references Eric Lewitus, Helene Morlon, Characterizing and Comparing
 #' Phylogenies from their Laplacian Spectrum, Systematic Biology, Volume 65,
 #' Issue 3, May 2016, Pages 495–507, https://doi.org/10.1093/sysbio/syv116
+#'
+#' Bapat, R. B., Kirkland, S. J., and Neumann, M. "On distance matrices and
+#' Laplacians." Linear Algebra and its Applications 401 (2005): 193-209.
 #' @export
 laplacian_spectrum <- function(phy) {
 
@@ -95,7 +102,16 @@ laplacian_spectrum <- function(phy) {
 
   phy <- ape::reorder.phylo(phy)
 
-  x <- get_eigen_values_arma_cpp(phy)
+  # Without a dense matrix (O(N) memory, O(N^2) time), unless branches are
+  # extremely short relative to the longest one: that method uses the
+  # inverse of the distance matrix, which involves 1 / branch length, and
+  # loses precision below a ratio of about 1e-8.
+  bl <- phy$edge.length
+  if (min(bl) > 1e-8 * max(bl)) {
+    x <- get_eigen_values_tree_cpp(phy)
+  } else {
+    x <- get_eigen_values_arma_cpp(phy)
+  }
   x <- sort(x, decreasing = TRUE)
 
   d <- dens_rpanda(log(x))

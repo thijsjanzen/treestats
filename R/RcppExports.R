@@ -297,6 +297,10 @@ kde_grid_cpp <- function(from, to, n_grid, x, sd) {
     .Call('_treestats_kde_grid_cpp', PACKAGE = 'treestats', from, to, n_grid, x, sd)
 }
 
+get_eigen_values_tree_cpp <- function(phy) {
+    .Call('_treestats_get_eigen_values_tree_cpp', PACKAGE = 'treestats', phy)
+}
+
 calc_mpd_cpp <- function(edge, el) {
     .Call('_treestats_calc_mpd_cpp', PACKAGE = 'treestats', edge, el)
 }

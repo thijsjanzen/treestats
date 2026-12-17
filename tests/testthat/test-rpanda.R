@@ -47,3 +47,26 @@ test_that("polytomies", {
 test_that("wrong_object", {
   test_abuse(treestats::laplacian_spectrum)
 })
+
+test_that("eigenvalues without the dense matrix", {
+  dense_ev <- function(phy) {
+    sort(treestats:::get_eigen_values_arma_cpp(ape::reorder.phylo(phy)),
+         decreasing = TRUE)
+  }
+  set.seed(7)
+  for (i in 1:8) {
+    phy <- switch(i %% 4 + 1,
+                  ape::rphylo(n = 60, birth = 1, death = 0),
+                  ape::rphylo(n = 60, birth = 1, death = 0.4, fossils = TRUE),
+                  ape::rtree(50),
+                  ape::di2multi(ape::rtree(50), tol = 0.1))
+    testthat::expect_equal(treestats::laplacian_spectrum(phy)$eigenvalues,
+                           dense_ev(phy))
+  }
+
+  # zero-length and very short branches: falls back to the dense matrix
+  phy <- ape::rtree(40)
+  phy$edge.length[c(3, 10)] <- c(0, 1e-12)
+  testthat::expect_equal(treestats::laplacian_spectrum(phy)$eigenvalues,
+                         dense_ev(phy))
+})

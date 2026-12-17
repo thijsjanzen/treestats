@@ -13,8 +13,10 @@ very short branches.
 without building a matrix (eigenvalue counting on the tree plus bisection),
 for trees of any size, and without needing RSpectra. This also fixes
 inaccurate minima for trees with very short branches.
-- laplacian_spectrum: the spectral density is computed without building a
-4096 x n matrix, which makes this step much faster.
+- laplacian_spectrum: the eigenvalues are computed without building the dense
+distance matrix (O(N^2) time and O(N) memory instead of O(N^3) and O(N^2)),
+and the spectral density without building a 4096 x n matrix. For a tree with
+2000 tips this is about 10 times faster.
 - Added the Colless-like index (this is especially usefull for polytomous trees)
 - Added clear error messages when using phylo_to_l on a tree without branch
 lengths

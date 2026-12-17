@@ -17,9 +17,10 @@
 
 #include <vector>
 #include <cmath>
-// #include <Rcpp.h>
+#include <algorithm>
 #include "util.h"         // NOLINT [build/include_subdir]
 #include "dist_nodes.h"   // NOLINT [build/include_subdir]
+#include "mgl_spectrum.h" // NOLINT [build/include_subdir]
 
 // [[Rcpp::depends(RcppArmadillo)]]
 
@@ -154,5 +155,13 @@ std::vector<double> kde_grid_cpp(double from, double to, int n_grid,
   const double norm = inv_sqrt_2pi / (sd * x.size());
   for (auto& v : y) v *= norm;
   return y;
+}
+
+// Eigenvalues >= 1 of the modified graph Laplacian, without building the
+// dense distance matrix (see mgl_spectrum.h). Requires branch lengths > 0.
+// [[Rcpp::export]]
+std::vector<double> get_eigen_values_tree_cpp(const Rcpp::List& phy) {
+  mgl_spectrum spec(phy_to_edge(phy), phy_to_el(phy));
+  return spec.eigenvalues_above(1.0);
 }
 

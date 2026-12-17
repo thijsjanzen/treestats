@@ -204,7 +204,10 @@ inline double calc_mntd_general(
 
   size_t root = 0;
   for (size_t v = 1; v <= max_node; ++v) {
-    if (!is_child[v] && !child_edges[v].empty()) { root = v; break; }
+    if (!is_child[v] && !child_edges[v].empty()) {
+      root = v;
+      break;
+    }
   }
   if (root == 0) return 0.0;
 

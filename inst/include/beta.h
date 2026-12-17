@@ -46,7 +46,8 @@ class betastat {
       assert(index < sn.size() );
       ll[i] = calc_log_prob(i, sn[ index ], beta);
     }
-    double sumll = std::accumulate(ll.begin(), ll.end(), 0.0);  // 0.0, not 0.f: sum in double
+    // 0.0, not 0.f: sum in double
+    double sumll = std::accumulate(ll.begin(), ll.end(), 0.0);
     return sumll;
   }
 
