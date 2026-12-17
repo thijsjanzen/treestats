@@ -80,7 +80,10 @@ test_that("eigenvalues without the dense matrix", {
 })
 
 test_that("number of threads", {
-  testthat::expect_equal(treestats:::check_num_threads(3), 3L)
+  # CRAN and GitHub Actions don't like multi-threading
+  testthat::skip_on_ci()
+  testthat::skip_on_cran()
+  testthat::expect_equal(treestats:::check_num_threads(2), 2L)
   testthat::expect_error(treestats:::check_num_threads(0))
   testthat::expect_error(treestats:::check_num_threads(1.5))
   testthat::expect_error(treestats:::check_num_threads("a"))
