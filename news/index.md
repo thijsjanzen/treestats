@@ -20,7 +20,10 @@
 - laplacian_spectrum: the eigenvalues are computed without building the
   dense distance matrix (O(N^2) time and O(N) memory instead of O(N^3)
   and O(N^2)), and the spectral density without building a 4096 x n
-  matrix. For a tree with 2000 tips this is about 10 times faster.
+  matrix. For a tree with 2000 tips this is about 10 times faster. Each
+  pass over the tree evaluates 8 values at once, and the eigenvalues of
+  larger trees can be computed on several threads, with the new argument
+  num_threads or options(treestats.num_threads = …) (default: 1 thread).
 - Added the Colless-like index (this is especially usefull for
   polytomous trees)
 - Added clear error messages when using phylo_to_l on a tree without

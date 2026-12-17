@@ -47,7 +47,7 @@
 <li>beta_statistic and mntd are much faster for large trees.</li>
 <li>minmax_laplace: like minmax_adj, the minimum positive and maximum eigenvalues are found without building a matrix, for trees of any size and without needing RSpectra. The minimum is now also correct for trees with very short branches.</li>
 <li>minmax_adj: the minimum positive and maximum eigenvalues are now found without building a matrix (eigenvalue counting on the tree plus bisection), for trees of any size, and without needing RSpectra. This also fixes inaccurate minima for trees with very short branches.</li>
-<li>laplacian_spectrum: the eigenvalues are computed without building the dense distance matrix (O(N^2) time and O(N) memory instead of O(N^3) and O(N^2)), and the spectral density without building a 4096 x n matrix. For a tree with 2000 tips this is about 10 times faster.</li>
+<li>laplacian_spectrum: the eigenvalues are computed without building the dense distance matrix (O(N^2) time and O(N) memory instead of O(N^3) and O(N^2)), and the spectral density without building a 4096 x n matrix. For a tree with 2000 tips this is about 10 times faster. Each pass over the tree evaluates 8 values at once, and the eigenvalues of larger trees can be computed on several threads, with the new argument num_threads or options(treestats.num_threads = …) (default: 1 thread).</li>
 <li>Added the Colless-like index (this is especially usefull for polytomous trees)</li>
 <li>Added clear error messages when using phylo_to_l on a tree without branch lengths</li>
 </ul></div>
