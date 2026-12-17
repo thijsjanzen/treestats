@@ -6,7 +6,7 @@ test_that("usage", {
     tree1 <- ape::rphylo(n = 100, birth = 1, death = 0)
     tree2 <- ape::rphylo(n = 100, birth = 0.5, death = 0)
 
-    nltt <- treestats::nLTT(tree1, tree2)
+    nltt       <- treestats::nLTT(tree1, tree2)
     nltt_check <- nLTT::nLTTstat(tree1, tree2)
     testthat::expect_equal(nltt, nltt_check)
 
@@ -43,7 +43,7 @@ test_that("polytomies", {
   for (focal_tree in poly_trees) {
     if (ape::is.ultrametric(focal_tree)) {
       res <- try_stat(focal_tree, treestats::nLTT_base)
-     testthat::expect_true(!is.na(res))
+      testthat::expect_true(!is.na(res))
     }
   }
 })
@@ -53,11 +53,15 @@ test_that("wrong_object", {
   tree1 <- ape::rphylo(n = 10, birth = 1, death = 0)
   testthat::expect_error(
     treestats::nLTT(10, tree1),
-    "input needs to be phylo or ltable object"
+    "input object has to be phylo or ltable"
   )
 
   testthat::expect_error(
     treestats::nLTT(list(), tree1),
-    "input needs to be phylo or ltable object"
+    "input object has to be phylo or ltable"
   )
+})
+
+test_that("wrong_object", {
+  test_abuse(treestats::nLTT_base)
 })

@@ -1,9 +1,54 @@
+# Version 1.75.16
+- beta_statistic: the COBYLA algorithm has been removed, as it occasionally
+stopped before reaching the optimum. The default is now "subplex". The
+likelihood is now computed in double precision, the optimizer no longer
+fails near the lower bound of beta = -2, and ltables with extinct lineages
+give the same result as the corresponding phylo object.
+- beta_statistic and mntd are much faster for large trees.
+- minmax_laplace: like minmax_adj, the minimum positive and maximum
+eigenvalues are found without building a matrix, for trees of any size and
+without needing RSpectra. The minimum is now also correct for trees with
+very short branches.
+- minmax_adj: the minimum positive and maximum eigenvalues are now found
+without building a matrix (eigenvalue counting on the tree plus bisection),
+for trees of any size, and without needing RSpectra. This also fixes
+inaccurate minima for trees with very short branches.
+- laplacian_spectrum: the eigenvalues are computed without building the dense
+distance matrix (O(N^2) time and O(N) memory instead of O(N^3) and O(N^2)),
+and the spectral density without building a 4096 x n matrix. For a tree with
+2000 tips this is about 10 times faster. Each pass over the tree evaluates 8
+values at once, and the eigenvalues of larger trees can be computed on
+several threads, with the new argument num_threads or
+options(treestats.num_threads = ...) (default: 1 thread).
+- Added the Colless-like index (this is especially usefull for polytomous trees)
+- Added clear error messages when using phylo_to_l on a tree without branch
+lengths
+
+# Version 1.74.16
+- Added the modified cherries index.
+- Fixed support of the j_one statistic for polytomous trees
+- Updated speed figures
+
+# Version 1.73.15
+- Added the weighted l1 statistic.
+
+# Version 1.72.15
+- Added the c_k spectrum function, related to the max_clade_basis statistic
+
+# Version 1.72.14
+- Added the max_clade_basis statistic, following equation 7.2 from Bauman &
+Rosenberg, arXiv:2610.40894.
+
+# Version 1.71.14
+- Added Yule expectation corrections for the following statistics: ew_colless,
+rogers, sshape, total_internal_path, total_path, avg_vertex_depth, stairs1 and 
+stairs2, following the publication by Bauman & Rosenberg, arXiv:2610.40894.
+
 # Version 1.71.13
 - Polytomies were not handled correctly, and code for the following statistics
 was adjusted accordingly: ILnumber, entropy_j, tot_internal_path, tot_path,
 max_width, max_del_width, max_depth, mw_over_md, phylogenetic_diversity, 
 var_pair_dist and var_leaf_depth. 
-Furthermore, several statistics previously not available for non-binary trees 
 - Several statistics previously not available for non-binary trees 
 were expanded to be applicable to non-binary trees as well (use at your own 
 discretion, as normalization constants might not be applicable): b1, b2, 
@@ -65,19 +110,15 @@ for rquartet for polytomous trees)
 - Updated Wiener test, to include distance matrix based calculation
 
 # Version 1.70.5
-
 - Updated references.
 
 # Version 1.70.4
-
 - Removed C++20 dependency
 
 # Version 1.70.3
-
 - Version numbering has improved to include the number of statistics available.
 
 # Version 1.1.3
-
 - Reduced dependencies, Matrix and RSpectra are no longer required 
 (but availability will improve speed!)
 - calc_all_stats, calc_topology_stats and calc_brts_stats no longer return a 
@@ -85,37 +126,33 @@ named list, but return a named vector, for ease of rapid calculation across
 many trees
 
 # Version 1.1.2
-
 - Removed dependencies to nodeSub by integrating functions to generate fully 
 balanced and unbalanced into treestats.
 - Renamed 'calc_balance_stats' to 'calc_topology_stats', and included only 
 statistics that take the topology (without the branch lengths) into account.
 
 # Version 1.1.1
-
 - Added the following statistics:
--   minimum(\>0) eigenvalue of the Adjacency matrix
--   maximum eigenvalue of the Adjacency matrix
--   minimum(\>0) eigenvalue of the Laplacian matrix
--   maximum eigenvalue of the Laplacian matrix
--   double cherries
--   root imbalance
--   four prong
-- Renamed eigenvector to eigen_centrality (in line with the analogous function 
+  - minimum(\>0) eigenvalue of the Adjacency matrix
+  - maximum eigenvalue of the Adjacency matrix
+  - minimum(\>0) eigenvalue of the Laplacian matrix
+  - maximum eigenvalue of the Laplacian matrix
+  - double cherries
+  - root imbalance
+  - four prong
+  - Renamed eigenvector to eigen_centrality (in line with the analogous function 
 in igraph)
 
 # Version 1.1.0
-
-- Add several new statistics:
--   Colless-corrected
--   Colless-Quadratic
--   Total path index
--   Total internal path index
--   Average vertex depth
--   Max Width over Max Depth
+- Added several new statistics:
+  - Colless-corrected
+  - Colless-Quadratic
+  - Total path index
+  - Total internal path index
+  - Average vertex depth
+  - Max Width over Max Depth
 
 # Version 1.0.7
-
 - Added checks to each statistic verifying the statistic requires an ultrametric 
 or binary tree - this should avoid some rare instances where memory access 
 violations would pop up when providing a non-binary tree to a statistic assuming 
@@ -123,21 +160,17 @@ a binary input phylogeny. Many thanks to Fien Strijthaegen for pointing this
 out.
 
 # Version 1.0.6
-
 - Added treeness statistic
 
 # Version 1.0.5
-
 - Squashed a bug in imbalance_steps that would incorrectly calculate for 
 smaller trees
 - Added bioRxiv link to DESCRIPTION
 - Added CITATION file
 
 # Version 1.0.4
-
 - Corrected wording of variation in branch length statistics to correctly 
 reflect variance, instead of variation
 
 # Version 1.0.3
-
 - First release to CRAN

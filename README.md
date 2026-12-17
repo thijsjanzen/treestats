@@ -1,3 +1,6 @@
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+<!-- The statistics table is generated from layout/statistics_table.csv -->
+
 [![CRAN_Status_Badge](https://www.r-pkg.org/badges/version/treestats)](https://cran.r-project.org/package=treestats)
 [![](https://cranlogs.r-pkg.org/badges/grand-total/treestats)](https://cran.r-project.org/package=treestats)
 [![](https://cranlogs.r-pkg.org/badges/treestats)](https://cran.r-project.org/package=treestats)
@@ -100,7 +103,7 @@ The following summary statistics are included:
     <tr>
         <td>avg_vert_depth</td>
         <td>Topology</td>
-        <td>None</td>
+        <td>Yule</td>
         <td>FALSE</td>
         <td>FALSE</td>
         <td>TRUE</td>
@@ -140,7 +143,7 @@ The following summary statistics are included:
     <tr>
         <td>blum / sshape</td>
         <td>Topology</td>
-        <td>None</td>
+        <td>Yule</td>
         <td>FALSE</td>
         <td>FALSE</td>
         <td>TRUE</td>
@@ -176,6 +179,16 @@ The following summary statistics are included:
         <td>TRUE</td>
         <td>YES</td>
         <td>Heard, 1992</td>
+    </tr>
+    <tr>
+        <td>colless_like</td>
+        <td>Topology</td>
+        <td>None</td>
+        <td>FALSE</td>
+        <td>FALSE</td>
+        <td>TRUE</td>
+        <td>YES</td>
+        <td>Mir et al., 2018</td>
     </tr>
     <tr>
         <td>colless_quad</td>
@@ -240,7 +253,7 @@ The following summary statistics are included:
     <tr>
         <td>ew_colless</td>
         <td>Topology</td>
-        <td>None</td>
+        <td>Yule</td>
         <td>TRUE</td>
         <td>FALSE</td>
         <td>TRUE</td>
@@ -298,20 +311,10 @@ The following summary statistics are included:
         <td>Janzen &amp; Etienne, 2024</td>
     </tr>
     <tr>
-        <td>inv_branch_dist</td>
-        <td>Topo + br len</td>
-        <td>None</td>
-        <td>FALSE</td>
-        <td>TRUE</td>
-        <td>TRUE</td>
-        <td>YES</td>
-        <td>Williams et al. 2026</td>
-    </tr>
-    <tr>
         <td>j_one</td>
         <td>Topology</td>
         <td>None</td>
-        <td>TRUE</td>
+        <td>FALSE</td>
         <td>FALSE</td>
         <td>TRUE</td>
         <td>YES</td>
@@ -386,6 +389,16 @@ The following summary statistics are included:
         <td>TRUE</td>
         <td>YES</td>
         <td>Chindelevitch et al., 2021</td>
+    </tr>
+    <tr>
+        <td>max_clade_basis</td>
+        <td>Topology</td>
+        <td>Yule</td>
+        <td>FALSE</td>
+        <td>FALSE</td>
+        <td>TRUE</td>
+        <td>YES</td>
+        <td>Bauman &amp; Rosenberg 2026</td>
     </tr>
     <tr>
         <td>max_closeness</td>
@@ -463,7 +476,7 @@ The following summary statistics are included:
         <td>None</td>
         <td>FALSE</td>
         <td>FALSE</td>
-        <td>FALSE</td>
+        <td>TRUE</td>
         <td>YES</td>
         <td>Janzen &amp; Etienne, 2017</td>
     </tr>
@@ -473,8 +486,8 @@ The following summary statistics are included:
         <td>None</td>
         <td>FALSE</td>
         <td>FALSE</td>
-        <td>FALSE</td>
-        <td>NO</td>
+        <td>TRUE</td>
+        <td>YES</td>
         <td>Saulnier et al., 2017</td>
     </tr>
     <tr>
@@ -483,9 +496,19 @@ The following summary statistics are included:
         <td>None</td>
         <td>FALSE</td>
         <td>FALSE</td>
-        <td>FALSE</td>
+        <td>TRUE</td>
         <td>YES</td>
         <td>Saulnier et al., 2017</td>
+    </tr>
+    <tr>
+        <td>mean_inv_branch_dist</td>
+        <td>Topo + br len</td>
+        <td>None</td>
+        <td>FALSE</td>
+        <td>TRUE</td>
+        <td>TRUE</td>
+        <td>YES</td>
+        <td>Williams et al. 2026</td>
     </tr>
     <tr>
         <td>min_adj</td>
@@ -516,6 +539,16 @@ The following summary statistics are included:
         <td>FALSE</td>
         <td>NO</td>
         <td>Webb et al., 2002</td>
+    </tr>
+    <tr>
+        <td>modified_cherries</td>
+        <td>Topology</td>
+        <td>None</td>
+        <td>TRUE</td>
+        <td>FALSE</td>
+        <td>FALSE</td>
+        <td>YES</td>
+        <td>Kersting &amp; Fischer, 2021</td>
     </tr>
     <tr>
         <td>mpd</td>
@@ -600,7 +633,7 @@ The following summary statistics are included:
     <tr>
         <td>rogers</td>
         <td>Topology</td>
-        <td>Tips</td>
+        <td>Yule</td>
         <td>TRUE</td>
         <td>FALSE</td>
         <td>FALSE</td>
@@ -640,7 +673,7 @@ The following summary statistics are included:
     <tr>
         <td>stairs</td>
         <td>Topology</td>
-        <td>None</td>
+        <td>Yule</td>
         <td>TRUE</td>
         <td>FALSE</td>
         <td>TRUE</td>
@@ -650,7 +683,7 @@ The following summary statistics are included:
     <tr>
         <td>stairs2</td>
         <td>Topology</td>
-        <td>None</td>
+        <td>Yule</td>
         <td>TRUE</td>
         <td>FALSE</td>
         <td>TRUE</td>
@@ -680,7 +713,7 @@ The following summary statistics are included:
     <tr>
         <td>tot_internal_path</td>
         <td>Topology</td>
-        <td>None</td>
+        <td>Yule</td>
         <td>FALSE</td>
         <td>FALSE</td>
         <td>TRUE</td>
@@ -690,7 +723,7 @@ The following summary statistics are included:
     <tr>
         <td>tot_path</td>
         <td>Topology</td>
-        <td>None</td>
+        <td>Yule</td>
         <td>FALSE</td>
         <td>FALSE</td>
         <td>TRUE</td>
@@ -723,7 +756,7 @@ The following summary statistics are included:
         <td>None</td>
         <td>FALSE</td>
         <td>FALSE</td>
-        <td>FALSE</td>
+        <td>TRUE</td>
         <td>YES</td>
         <td>Saulnier et al., 2017</td>
     </tr>
@@ -733,7 +766,7 @@ The following summary statistics are included:
         <td>None</td>
         <td>FALSE</td>
         <td>FALSE</td>
-        <td>FALSE</td>
+        <td>TRUE</td>
         <td>YES</td>
         <td>Saulnier et al., 2017</td>
     </tr>
@@ -743,7 +776,7 @@ The following summary statistics are included:
         <td>None</td>
         <td>FALSE</td>
         <td>FALSE</td>
-        <td>FALSE</td>
+        <td>TRUE</td>
         <td>YES</td>
         <td>Saulnier et al., 2017</td>
     </tr>
@@ -766,6 +799,16 @@ The following summary statistics are included:
         <td>FALSE</td>
         <td>NO</td>
         <td>Webb et al., 2002</td>
+    </tr>
+    <tr>
+        <td>weighted_l1_dist</td>
+        <td>Topology</td>
+        <td>None</td>
+        <td>TRUE</td>
+        <td>FALSE</td>
+        <td>TRUE</td>
+        <td>YES</td>
+        <td>Blum &amp; François, 2005</td>
     </tr>
     <tr>
         <td>wiener</td>

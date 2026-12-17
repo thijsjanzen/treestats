@@ -38,6 +38,13 @@ double calc_var_mpd_cpp(const Rcpp::List& phy) {
 }
 
 // [[Rcpp::export]]
+double calc_mntd_general_cpp(const Rcpp::List& phy) {
+  auto edge = phy_to_edge(phy);
+  auto el   = phy_to_el(phy);
+  return calc_mntd_general(edge, el);
+}
+
+// [[Rcpp::export]]
 double calc_mntd_cpp(const Rcpp::List& phy) {
   auto edge = phy_to_edge(phy);
   auto el   = phy_to_el(phy);

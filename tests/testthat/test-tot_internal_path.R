@@ -8,14 +8,11 @@ test_that("usage", {
   }
 })
 
-test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::tot_internal_path(10),
-    "input object has to be phylo or ltable"
-  )
+test_that("yule", {
+  testthat::skip_on_cran()
+  test_yule(treestats::tot_internal_path)
+})
 
-  testthat::expect_error(
-    treestats::tot_internal_path(list()),
-    "input object has to be phylo or ltable"
-  )
+test_that("wrong_object", {
+  test_abuse(treestats::tot_internal_path)
 })

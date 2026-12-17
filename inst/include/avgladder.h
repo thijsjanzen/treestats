@@ -13,6 +13,7 @@
 
 #include <vector>
 #include <array>
+#include "util.h"   // NOLINT [build/include_subdir]
 
 
 double calc_ladder(const std::vector< int >& tree_edge,
@@ -28,10 +29,7 @@ double calc_ladder(const std::vector< int >& tree_edge,
   };
 
   int max_node_val = *std::max_element(tree_edge.begin(), tree_edge.end());
-  int root_no = tree_edge[0];
-  for (size_t i = 2; i < tree_edge.size(); i+=2) {
-    if (tree_edge[i] < root_no) root_no = tree_edge[i];
-  }
+  int root_no = find_root_no(tree_edge);
 
   std::vector< node_entry > edge_mat(max_node_val + 1 - root_no);
   std::vector< int > tips(edge_mat.size(), 0);

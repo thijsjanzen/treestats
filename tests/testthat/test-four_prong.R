@@ -27,7 +27,7 @@ test_that("usage", {
 test_that("polytomies", {
   for (focal_tree in poly_trees) {
     res <- treestats::four_prong(focal_tree)
-    testthat::expect_true(!is.na(res))
+    testthat::expect_false(is.na(res))
   }
 
   # now on artificial trees
@@ -43,13 +43,5 @@ test_that("polytomies", {
 
 
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::four_prong(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::four_prong(list()),
-    "input object has to be phylo or ltable"
-  )
+    test_abuse(treestats::four_prong)
 })

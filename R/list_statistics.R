@@ -30,11 +30,14 @@ list_statistics <- function(only_balance_stats = FALSE) {
                       "mean_branch_length", "var_branch_length",
                       "mean_branch_length_int", "mean_branch_length_ext",
                       "var_branch_length_int", "var_branch_length_ext",
-                      "treeness", "root_imbalance", "mean_inv_branch_dist")
+                      "treeness", "root_imbalance", "mean_inv_branch_dist",
+                      "max_clade_basis", "weighted_l1_dist",
+                      "modified_cherries", "colless_like")
 
   all_statistics <- sort(all_statistics)
 
-  bal_stats <- c("sackin", "colless", "beta", "sshape", "avg_ladder",
+  bal_stats <- c("sackin", "colless", "colless_like", "colless_quad",
+                 "colless_corr", "beta", "sshape", "avg_ladder",
                  "max_ladder", "cherries", "il_number", "pitchforks", "stairs",
                  "b1", "b2", "area_per_pair", "average_leaf_depth", "i_stat",
                  "ew_colless", "max_del_width", "max_depth", "max_width",

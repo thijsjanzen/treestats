@@ -17,8 +17,6 @@
 
 #include "L2newick.h"  // NOLINT [build/include_subdir]
 
-using ltable = std::vector< std::array<double, 4>>;
-
 namespace imbal_steps {
 
 int get_attractor(const ltable& ltab) {
@@ -65,7 +63,7 @@ std::vector<int> find_daughters(const ltable& ltab,
                                 int current_label,
                                 int focal_index) {
   std::vector<int> out;
-  //  aughters <- which(ltab[, 2] == current_label &
+  //  daughters <- which(ltab[, 2] == current_label &
   //                    ltab[, 1] <= ltab[i, 1])
   for (size_t i = 0; i < ltab.size(); ++i) {
     if (ltab[i][1] == current_label) {
@@ -187,7 +185,8 @@ void rebase_ltable(ltable* ltab) {
 
     cnt++;
     if (cnt > 3 && all_identical(prev_main_attractor)) {
-      throw "Stuck in endless loop, possibly due to polytomies";
+      throw
+        std::runtime_error("Stuck in endless loop, possibly due to polytomies");
     }
   }
 

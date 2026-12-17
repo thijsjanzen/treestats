@@ -18,70 +18,56 @@
 #include <cmath>
 
 #include <utility>
+#include <string>
 
 #include "branching_times.h"   // NOLINT [build/include_subdir]
 
-inline size_t get_min_index(const std::vector< std::array<double, 6>>& localtab,
-                     size_t col_index) {
-  auto min_entry = std::min_element(localtab.cbegin(), localtab.cend(),
-                                    [&](const auto& a, const auto& b) {
-                                      return a[col_index] < b[col_index];
-                                    });
-  return std::distance(localtab.cbegin(), min_entry);
+// row_of_child[v] = index of the row in pre_Ltable whose child (column 2)
+// is node v, or npos if there is none (the root). Node ids are 1-based.
+inline std::vector< size_t > make_row_of_child(
+    const std::vector< std::array<double, 6>>& pre_Ltable,
+    size_t max_node) {
+  std::vector< size_t > row_of_child(max_node + 1, std::string::npos);
+  for (size_t i = 0; i < pre_Ltable.size(); ++i) {
+    row_of_child[static_cast<size_t>(pre_Ltable[i][2])] = i;
+  }
+  return row_of_child;
 }
 
-inline bool parent_in_nodesindex(const std::vector< size_t >& nodesindex,
-                          size_t parent) {
-  return std::binary_search(nodesindex.begin(), nodesindex.end(), parent);
-}
-
-
-inline void remove_from_L(std::vector< std::array<double, 6>>* L,
-                   size_t j) {
-  std::swap((*L)[j], (*L).back());
-  (*L).pop_back();
-}
-
-
+// Traces each lineage back in time. Tips are processed in label order
+// (1, 2, ..., n); each tip claims its ancestors until it reaches a node
+// already claimed by an earlier tip (or the root). This gives the same
+// result as repeatedly merging the row with the smallest child id into its
+// parent's row, but in O(n) instead of O(n^2).
 inline std::vector< std::array<double, 6>> get_realL(
-    const std::vector< size_t >& nodesindex,
-    std::vector< std::array<double, 6>> L) {
-
+    const std::vector< std::array<double, 6>>& pre_Ltable,
+    const std::vector< size_t >& row_of_child,
+    size_t num_tips) {
+  std::vector< size_t > claimed_by(row_of_child.size(), 0);
   std::vector< std::array<double, 6>> realL;
+  realL.reserve(num_tips);
 
-  while (true) {
-    size_t j = get_min_index(L, 2);
-    size_t daughter = L[j][2];
-    size_t parent   = L[j][1];
-    if (parent_in_nodesindex(nodesindex, parent)) {
-      for (auto& index : L) {
-        if (index[1] == parent) {
-          index[1] = daughter;
-        }
+  for (size_t tip = 1; tip <= num_tips; ++tip) {
+    size_t row = row_of_child[tip];
+    if (row == std::string::npos) continue;
+    const double ee = pre_Ltable[row][5];
+    while (true) {
+      const size_t parent = static_cast<size_t>(pre_Ltable[row][1]);
+      std::array<double, 6> entry = pre_Ltable[row];
+      entry[2] = static_cast<double>(tip);
+      entry[5] = ee;
+      if (claimed_by[parent] != 0) {          // joins an earlier lineage
+        entry[1] = static_cast<double>(claimed_by[parent]);
+        realL.push_back(entry);
+        break;
       }
-
-      bool match_found = false;
-      for (auto& i : L) {
-        if (i[2] == parent) {   // can only have one parent.
-          i[5] = L[j][5];
-          i[2] = daughter;
-          remove_from_L(&L, j);
-          match_found = true;
-          break;
-        }
+      claimed_by[parent] = tip;
+      const size_t parent_row = row_of_child[parent];
+      if (parent_row == std::string::npos) {  // reached the root
+        realL.push_back(entry);
+        break;
       }
-      if (!match_found) {
-        realL.push_back(L[j]);
-        remove_from_L(&L, j);
-      }
-
-    } else {
-      realL.push_back(L[j]);
-      remove_from_L(&L, j);
-    }
-
-    if (L.empty()) {
-      break;
+      row = parent_row;                       // continue up the tree
     }
   }
 
@@ -90,17 +76,6 @@ inline std::vector< std::array<double, 6>> get_realL(
       return v1[0] == v2[0] ? v1[2] < v2[2] : v1[0] > v2[0];
     });
   return realL;
-}
-
-inline size_t find_index(const std::vector< std::array<double, 6>>& pre_Ltable,
-                  double ref) {
-  size_t index = 0;
-  for (; index != pre_Ltable.size(); ++index) {
-    if (pre_Ltable[index][2] == ref) {
-      break;
-    }
-  }
-  return index;
 }
 
 inline
@@ -159,18 +134,24 @@ inline
   }
 
   // all identical up to here (23-11-2023)
+  size_t max_node = 0;
+  for (int i = 0; i < edge.nrow(); ++i) {
+    max_node = std::max(max_node, static_cast<size_t>(edge(i, 0)));
+    max_node = std::max(max_node, static_cast<size_t>(edge(i, 1)));
+  }
+  const std::vector< size_t > row_of_child = make_row_of_child(pre_Ltable,
+                                                               max_node);
+  auto find_row = [&](size_t node) {
+    return node < row_of_child.size() ? row_of_child[node] : std::string::npos;
+  };
+
   std::vector<double> eeindicator(edge_length.size(), 0);
 
   std::vector< size_t > extant_species_index;
   for (size_t i = 0; i < pre_Ltable.size(); ++i) {
     if (pre_Ltable[i][4] <= 1e-6) {
       extant_species_index.push_back(pre_Ltable[i][2]);
-
-      size_t index = find_index(pre_Ltable, pre_Ltable[i][2]);
-
-      if (index < pre_Ltable.size()) {
-        eeindicator[index] = -1;
-      }
+      eeindicator[i] = -1;
     }
   }
 
@@ -180,19 +161,10 @@ inline
                                     extant_species_index.end(),
                                     i);
     if (!found) {
-      size_t index = find_index(pre_Ltable, i);
-
-      if (index < pre_Ltable.size()) {
+      size_t index = find_row(i);
+      if (index != std::string::npos) {
         eeindicator[index] = pre_Ltable[index][4];
       }
-    }
-  }
-
-  for (const auto& i : extant_species_index) {
-    size_t index = find_index(pre_Ltable, i);
-
-    if (index < pre_Ltable.size()) {
-      eeindicator[index] = -1;
     }
   }
 
@@ -203,25 +175,17 @@ inline
 
   // verified identical
 
-  std::sort(pre_Ltable.begin(), pre_Ltable.end(),
-            [&](const std::array< double, 6>& v1,
-                const std::array< double, 6>& v2) {
-    return(v1[0] > v2[0]);   // sort decreasing
-  });
-
-  std::vector< size_t > nodesindex(edge.nrow());
-  for (int i = 0; i < edge.nrow(); ++i) {
-    nodesindex[i] = static_cast<size_t>(edge(i, 0));
-  }
-
-  std::sort(nodesindex.begin(), nodesindex.end());
-  nodesindex.erase(std::unique(nodesindex.begin(), nodesindex.end()),
-                   nodesindex.end());
-
-  std::vector< std::array<double, 6>> realL = get_realL(nodesindex,
-                                                        pre_Ltable);
+  std::vector< std::array<double, 6>> realL = get_realL(pre_Ltable,
+                                                        row_of_child,
+                                                        num_tips);
 
   std::vector< std::array< double, 4> > L(realL.size());
+
+  // position (1-based) in realL of each lineage label (column 2)
+  std::vector< size_t > pos_of_label(num_tips + 1, 0);
+  for (size_t i = 0; i < realL.size(); ++i) {
+    pos_of_label[static_cast<size_t>(realL[i][2])] = i + 1;
+  }
 
   for (size_t i = 0; i < realL.size(); ++i) {
     L[i][0] = realL[i][0];
@@ -229,14 +193,9 @@ inline
     L[i][2] = i + 1;
     L[i][3] = realL[i][5];
 
-    size_t index = 0;
-    for (; index < realL.size(); ++index) {
-      if (realL[index][2] == realL[i][1]) {
-        break;
-      }
-    }
-    if (index != realL.size()) {
-      L[i][1] = index + 1;
+    const size_t parent_label = static_cast<size_t>(realL[i][1]);
+    if (parent_label <= num_tips && pos_of_label[parent_label] != 0) {
+      L[i][1] = pos_of_label[parent_label];
     }
   }
 
@@ -244,14 +203,23 @@ inline
   L[0][2] = -1;
   L[1][1] = -1;
 
+  // daughters of each row, by (positive) parent id
+  std::vector< std::vector< size_t > > daughters(L.size() + 1);
+  for (size_t j = 0; j < L.size(); ++j) {
+    if (L[j][1] > 0 && L[j][1] <= L.size()) {
+      daughters[static_cast<size_t>(L[j][1])].push_back(j);
+    }
+  }
+
+  // propagate the negative sign of the first crown lineage to its
+  // descendants; daughters always come after their parent, so one
+  // forward pass suffices
   for (size_t i = 1; i < L.size(); ++i) {
     if (L[i - 1][2] < 0) {
-      auto ref = std::abs(L[i - 1][2]);
-      for (auto& j : L) {
-        if (j[1] == ref) {
-          j[1] = L[i - 1][2];
-          j[2] *= -1;
-        }
+      const auto ref = static_cast<size_t>(std::abs(L[i - 1][2]));
+      for (size_t j : daughters[ref]) {
+        L[j][1] = L[i - 1][2];
+        L[j][2] *= -1;
       }
     }
   }

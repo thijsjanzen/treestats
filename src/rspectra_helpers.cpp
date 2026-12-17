@@ -37,22 +37,4 @@ Rcpp::NumericVector Ax_tree(const Rcpp::IntegerMatrix &edge,
    return result;
 }
 
-// [[Rcpp::export]]
-Rcpp::NumericVector Lx_tree_weighted(const Rcpp::IntegerMatrix &edge,
-                                     const Rcpp::NumericVector &w,
-                                     const Rcpp::NumericVector &x,
-                                     int nNodes) {
-   Rcpp::NumericVector result(nNodes);
-   int nEdges = edge.nrow();
-   for (int i = 0; i < nEdges; i++) {
-      int u = edge(i, 0) - 1;  // zero-based
-      int v = edge(i, 1) - 1;
-      double weight = w[i];
-      double diff_uv = x[u] - x[v];
-      result[u] += weight * diff_uv;
-      result[v] -= weight * diff_uv;  // = weight * (x[v] - x[u])
-   }
-   return result;
-}
-
 // NOLINTEND

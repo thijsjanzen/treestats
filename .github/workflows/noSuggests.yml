@@ -59,6 +59,10 @@ jobs:
         run: pak::pak("hoehna/TESS")
         shell: Rscript {0}
 
+      - name: Install old bipartite
+        run: pak::pkg_install("bipartite@2.24")
+        shell: Rscript {0}
+
       - name: Install RPANDA
         run: pak::pak("hmorlon/PANDA")
         shell: Rscript {0}

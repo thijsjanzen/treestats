@@ -2,39 +2,16 @@ context("mean nearest taxon distance")
 
 test_that("usage", {
   if (requireNamespace("picante")) {
-    a1 <- treestats::mntd(extant_tree)
-
-    n <- length(extant_tree$tip.label)
-    sample_mat <- matrix(data = 1, nrow = n, ncol = n)
-    colnames(sample_mat) <- extant_tree$tip.label
-
-    a2 <- picante::mntd(sample_mat, cophenetic(extant_tree),
-                        abundance.weighted = FALSE)[[1]]
-    testthat::expect_equal(a1, a2)
-
-    ltab <- treestats::phylo_to_l(extant_tree)
-    testthat::expect_equal(treestats::mntd(extant_tree),
-                           treestats::mntd(ltab))
-  }
-
-  focal_ltab <- treestats::phylo_to_l(complete_tree)
-  a1 <- treestats::mntd(focal_ltab)
-  a2 <- treestats::mntd(complete_tree)
-  testthat::expect_equal(a1, a2)
-})
-
-test_that("polytomies", {
-  if (requireNamespace("picante")) {
-
     test_func <- function(phy) {
       n <- length(phy$tip.label)
       sample_mat <- matrix(data = 1, nrow = n, ncol = n)
       colnames(sample_mat) <- phy$tip.label
 
       picante::mntd(sample_mat, cophenetic(phy),
-                          abundance.weighted = FALSE)[[1]]
+                    abundance.weighted = FALSE)[[1]]
     }
 
+    standard_test(treestats::mntd, test_func)
     test_polytomies(treestats::mntd, test_func)
   }
 })
@@ -48,13 +25,21 @@ test_that("unrooted", {
 })
 
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::mntd(10),
-    "input object has to be phylo or ltable"
-  )
+  test_abuse(treestats::mntd)
+})
 
-  testthat::expect_error(
-    treestats::mntd(list()),
-    "input object has to be phylo or ltable"
-  )
+test_that("non-ultrametric trees and polytomies: matches brute force", {
+  set.seed(5)
+  for (i in 1:10) {
+    phy <- ape::rtree(sample(5:100, 1))
+    if (i %% 2 == 0) {
+      p2 <- ape::di2multi(phy, tol = 0.1)
+      if (ape::is.rooted(p2)) phy <- p2
+    }
+    testthat::expect_equal(treestats::mntd(phy),
+                           treestats:::brute_mntd(phy))
+  }
+  phy <- ape::rphylo(n = 50, birth = 1, death = 0.4, fossils = TRUE)
+  testthat::expect_equal(treestats::mntd(treestats::phylo_to_l(phy)),
+                         treestats:::brute_mntd(phy))
 })

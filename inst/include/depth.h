@@ -15,12 +15,63 @@
 #include <memory>
 #include <vector>
 #include <queue>
+#include <string>
 
 #include "util.h"      // NOLINT [build/include_subdir]
 #include "binom.h"     // NOLINT [build/include_subdir]
 
+namespace colless_like {
+
+// f-size functions for the colless_like statistic
+inline double f_ln(int out_degree) {
+  return std::log(out_degree + std::exp(1.0));
+}
+inline double f_exp(int out_degree) {
+  return std::exp(out_degree);
+}
+
+// Dissimilarity measures on a vector of f-sizes.
+// Functors (not free functions) so the compiler can inline them in the
+// templated loop. They take a scratch buffer by reference: mdm may reorder it.
+struct dissim_mdm {
+  double operator()(std::vector<double>& x) const {
+    const size_t k = x.size();
+    if (k < 2) return 0.0;
+    if (k == 2) return 0.5 * std::abs(x[0] - x[1]);   // binary fast path
+    std::sort(x.begin(), x.end());                     // in place, no copy
+    const double med = (k % 2 == 0) ?
+      0.5 * (x[k / 2 - 1] + x[k / 2]) : x[k / 2];
+    double s = 0.0;
+    for (double v : x) s += std::abs(v - med);
+    return s / k;
+  }
+};
+
+struct dissim_var {
+  double operator()(const std::vector<double>& x) const {
+    const size_t k = x.size();
+    if (k < 2) return 0.0;
+    double mean = 0.0;
+    for (double v : x) mean += v;
+    mean /= k;
+    double s = 0.0;
+    for (double v : x) s += (v - mean) * (v - mean);
+    return s / (k - 1);
+  }
+};
+
+struct dissim_sd {
+  double operator()(const std::vector<double>& x) const {
+    return std::sqrt(dissim_var()(x));
+  }
+};
+
+}    // namespace colless_like
+
+
 
 namespace depth {
+
 
 struct node_binary {
   node_binary* daughter1 = nullptr;
@@ -30,6 +81,7 @@ struct node_binary {
   int dist_to_tips;     // for b1 statistic
   int num_extant_tips;  // for sackin related statistics
   double p;             // for b2 statistic
+  double f_size;        // for colless_like index
 
   node_binary() {
     depth = 0;
@@ -129,6 +181,32 @@ struct node_binary {
     if (answ < 0.5) answ = 1.0 - answ;
     return answ;
   }
+
+  double j_one() {
+    if (!daughter1 || !daughter2) return 0.0;
+    int L = daughter1->num_extant_tips;
+    int R = daughter2->num_extant_tips;
+    int n_j = L + R;
+    return (-L * std::log(1.0 * L / n_j) -
+             R * std::log(1.0 * R / n_j)) / std::log(2);
+  }
+
+  template <typename FUN>
+  double set_fsize(FUN f_fn) {
+    int out_degree = (daughter1 != nullptr) + (daughter2 != nullptr);
+    f_size = f_fn(out_degree);
+    if (daughter1) f_size += daughter1->set_fsize(f_fn);
+    if (daughter2) f_size += daughter2->set_fsize(f_fn);
+    return f_size;
+  }
+
+  // fills a caller-owned buffer: no allocation per node
+  void get_child_fsizes(std::vector<double>* out) const {
+    out->clear();
+    if (!daughter1 || !daughter2) return;
+    out->push_back(daughter1->f_size);
+    out->push_back(daughter2->f_size);
+  }
 };
 
 struct node_poly {
@@ -137,6 +215,7 @@ struct node_poly {
   int dist_to_tips;
   int num_extant_tips;
   double p;
+  double f_size;
 
   node_poly() {
     depth = 0;
@@ -220,7 +299,7 @@ struct node_poly {
 
   double calc_root_imbalance() {
     // this can not happe, but just to be sure:
-    if (daughters.size() != 2) throw "root is not binary";
+    if (daughters.size() != 2) throw std::runtime_error("root is not binary");
 
     int L = daughters[0]->num_extant_tips;
 
@@ -238,10 +317,36 @@ struct node_poly {
       i->set_p(added_p * p);
     }
   }
+
+  double j_one() {
+    int n_j = num_extant_tips;
+    int d = daughters.size();
+    if (d < 2) return 0.0;
+    double s = 0.0;
+    for (const auto& ch : daughters) {
+      s += ch->num_extant_tips * std::log(1.0 * ch->num_extant_tips / n_j);
+    }
+    return -s / std::log(d);
+  }
+
+  template <typename FUN>
+  double set_fsize(FUN f_fn) {
+    f_size = f_fn(static_cast<int>(daughters.size()));
+    for (auto* d : daughters) f_size += d->set_fsize(f_fn);
+    return f_size;
+  }
+
+  // fills a caller-owned buffer: no allocation per node
+  void get_child_fsizes(std::vector<double>* out) const {
+    out->clear();
+    if (daughters.size() < 2) return;
+    for (const auto* d : daughters) out->push_back(d->f_size);
+  }
 };
 
 struct tree_base {
   virtual ~tree_base() = default;
+  virtual size_t size() = 0;
   virtual int calc_max_width() = 0;
   virtual int calc_max_del_width() = 0;
   virtual double var_leaf_depth() = 0;
@@ -250,7 +355,7 @@ struct tree_base {
   virtual double calc_b1() = 0;
   virtual int max_depth() = 0;
   virtual int calc_sackin() = 0;
-  virtual double calc_blum() = 0;
+  virtual double calc_blum(double log_base) = 0;
   virtual size_t count_cherries() = 0;
   virtual size_t count_pitchforks() = 0;
   virtual double calc_tot_coph() = 0;
@@ -258,6 +363,10 @@ struct tree_base {
   virtual size_t count_four_prong() = 0;
   virtual double root_imbalance() = 0;
   virtual double calc_b2() = 0;
+  virtual double calc_max_clade_basis() = 0;
+  virtual std::vector<size_t> calc_c_k_spectrum() = 0;
+  virtual double calc_j_one() = 0;
+  virtual double colless_like(std::string f, std::string dissim) = 0;
 };
 
 enum used_for {depth, b1, sackin};
@@ -270,11 +379,10 @@ class depth_tree : public tree_base {
  public:
   explicit depth_tree(const std::vector< int >& tree_edge,
                       used_for setting = used_for::depth) {
-    root_no = tree_edge[0];
+    root_no = find_root_no(tree_edge);
     int tree_size = 0;
 
     for (size_t i = 2; i < tree_edge.size(); i+=2) {
-      if (tree_edge[i] < root_no) root_no = tree_edge[i];
       if (tree_edge[i] > tree_size) tree_size = tree_edge[i];
     }
 
@@ -288,6 +396,12 @@ class depth_tree : public tree_base {
     }
     if (setting == used_for::depth)  tree[root_no].set_depth(-1);
     if (setting == used_for::sackin) tree[root_no].get_acc_num_tips();
+  }
+
+  size_t size() override {
+    if (tree[root_no].num_extant_tips == 0) tree[root_no].get_acc_num_tips();
+
+    return tree[root_no].num_extant_tips;
   }
 
   int calc_max_width() override {
@@ -372,6 +486,25 @@ class depth_tree : public tree_base {
     return s;
   }
 
+  double calc_max_clade_basis() override {
+    double s = 0;
+    for (size_t i = root_no + 1; i < tree.size(); ++i) {
+      double k = static_cast<double>(tree[i].num_extant_tips);
+      // overflow avoidance everything to double
+      s += 1.0 / (1.0 * k * (k + 1));
+    }
+    return s;
+  }
+
+  std::vector<size_t> calc_c_k_spectrum() override {
+    std::vector<size_t> c_k(1 + tree[root_no].num_extant_tips, 0);
+    for (size_t i = root_no; i < tree.size(); ++i) {
+      auto k = tree[i].num_extant_tips;
+      c_k[k]++;
+    }
+    return c_k;
+  }
+
   size_t count_pitchforks() override {
     size_t num_pitchforks = 0;
     for (size_t i = root_no; i < tree.size(); ++i) {
@@ -412,11 +545,12 @@ class depth_tree : public tree_base {
     return num_four_prong;
   }
 
-  double calc_blum() override {
+  double calc_blum(double log_base) override {
+    double base_log = log(log_base);
     double s = 0;
     for (size_t i = root_no; i < tree.size(); ++i) {
       if (tree[i].num_extant_tips > 1) {
-        s += log2(1.0 * tree[i].num_extant_tips - 1);
+        s += log(1.0 * tree[i].num_extant_tips - 1) / base_log;
       }
     }
     return s;
@@ -447,6 +581,41 @@ class depth_tree : public tree_base {
       if (p > 0) s += p * log2(p);
     }
     return -s;
+  }
+
+  double calc_j_one() override {
+    double s = 0.0;
+    double sum_n = 0.0;
+    for (size_t i = root_no; i < tree.size(); ++i) {
+        s += tree[i].j_one();
+      sum_n += tree[i].num_extant_tips;
+    }
+    if (sum_n == 0.0) return 0.0;
+    return s / sum_n;
+  }
+
+  double colless_like(std::string f, std::string dissim) override {
+    auto f_fn = (f == "exp") ? colless_like::f_exp : colless_like::f_ln;
+    tree[root_no].set_fsize(f_fn);
+
+    // choose the dissimilarity once; each branch instantiates its own loop
+    if (dissim == "var") return colless_like_sum(colless_like::dissim_var());
+    if (dissim == "sd")  return colless_like_sum(colless_like::dissim_sd());
+    return colless_like_sum(colless_like::dissim_mdm());
+  }
+
+ private:
+  template <typename DISSIM>
+  double colless_like_sum(DISSIM dissim_fn) {
+    std::vector<double> buf;   // reused for every node
+    buf.reserve(2);
+    double stat = 0.0;
+    for (size_t i = root_no; i < tree.size(); ++i) {
+      tree[i].get_child_fsizes(&buf);
+      if (buf.size() < 2) continue;
+      stat += dissim_fn(buf);
+    }
+    return stat;
   }
 };
 

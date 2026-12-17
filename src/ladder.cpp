@@ -21,29 +21,10 @@
 
 // [[Rcpp::export]]
 double avgLadder_cpp(const std::vector<int>& tree_edge) {
-  try {
     return calc_ladder(tree_edge, false);
-  } catch(std::exception &ex) {
-    forward_exception_to_r(ex);
-  } catch (const char* msg) {
-    Rcpp::Rcout << msg << std::endl;
-  } catch(...) {
-    Rcpp::stop("c++ exception (unknown reason)");
-  }
-  return NA_REAL;
 }
 
 // [[Rcpp::export]]
 double max_ladder_cpp(const std::vector<int>& tree_edge) {
-  try {
     return calc_ladder(tree_edge, true);
-  } catch(std::exception &ex) {
-    forward_exception_to_r(ex);
-  } catch (const char* msg) {
-    Rcpp::Rcout << msg << std::endl;
-  } catch(...) {
-    Rcpp::stop("c++ exception (unknown reason)");
-  }
-  return NA_REAL;
 }
-

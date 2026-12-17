@@ -2,19 +2,8 @@ context("cherries")
 
 test_that("usage", {
   if (requireNamespace("phyloTop")) {
-    c1 <- treestats::cherries(extant_tree)
-    c2 <- phyloTop::cherries(extant_tree)
-    testthat::expect_equal(c1, c2)
-
-    c3 <- treestats::cherries(treestats::phylo_to_l(extant_tree))
-    testthat::expect_equal(c1, c3)
-
-    c1 <- treestats::cherries(complete_tree)
-    c2 <- phyloTop::cherries(complete_tree)
-    testthat::expect_equal(c1, c2)
-
-    c3 <- treestats::cherries(treestats::phylo_to_l(complete_tree))
-    testthat::expect_equal(c1, c3)
+    standard_test(treestats::cherries, phyloTop::cherries)
+    standard_test(treestats::cherries, treebalance::cherryI)
   }
 })
 
@@ -53,24 +42,18 @@ test_that("normalisation", {
 
   testthat::expect_lt(a2, a1)
   testthat::expect_equal(a2, a3)
+
+  test_yule(treestats::cherries)
 })
 
 test_that("polytomies", {
   # phyloTop does not support non-binary trees, so no comparison possible.
   for (focal_tree in poly_trees) {
    local_stat <- try_stat(focal_tree, treestats::cherries)
-   testthat::expect_true(!is.na(local_stat))
+   testthat::expect_false(is.na(local_stat))
   }
 })
 
-test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::cherries(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::cherries(list()),
-    "input object has to be phylo or ltable"
-  )
+test_that("abuse", {
+  test_abuse(treestats::cherries)
 })

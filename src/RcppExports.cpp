@@ -299,24 +299,26 @@ BEGIN_RCPP
 END_RCPP
 }
 // calc_eWcolless_cpp
-double calc_eWcolless_cpp(const std::vector<int>& parent_list);
-RcppExport SEXP _treestats_calc_eWcolless_cpp(SEXP parent_listSEXP) {
+double calc_eWcolless_cpp(const std::vector<int>& parent_list, std::string normalize);
+RcppExport SEXP _treestats_calc_eWcolless_cpp(SEXP parent_listSEXP, SEXP normalizeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const std::vector<int>& >::type parent_list(parent_listSEXP);
-    rcpp_result_gen = Rcpp::wrap(calc_eWcolless_cpp(parent_list));
+    Rcpp::traits::input_parameter< std::string >::type normalize(normalizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_eWcolless_cpp(parent_list, normalize));
     return rcpp_result_gen;
 END_RCPP
 }
 // calc_eWcolless_ltable_cpp
-double calc_eWcolless_ltable_cpp(const Rcpp::NumericMatrix& l_from_R);
-RcppExport SEXP _treestats_calc_eWcolless_ltable_cpp(SEXP l_from_RSEXP) {
+double calc_eWcolless_ltable_cpp(const Rcpp::NumericMatrix& l_from_R, std::string normalize);
+RcppExport SEXP _treestats_calc_eWcolless_ltable_cpp(SEXP l_from_RSEXP, SEXP normalizeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type l_from_R(l_from_RSEXP);
-    rcpp_result_gen = Rcpp::wrap(calc_eWcolless_ltable_cpp(l_from_R));
+    Rcpp::traits::input_parameter< std::string >::type normalize(normalizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_eWcolless_ltable_cpp(l_from_R, normalize));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -365,46 +367,50 @@ BEGIN_RCPP
 END_RCPP
 }
 // stairs_cpp
-double stairs_cpp(const std::vector<int>& tree_edge);
-RcppExport SEXP _treestats_stairs_cpp(SEXP tree_edgeSEXP) {
+double stairs_cpp(const std::vector<int>& tree_edge, std::string normalization);
+RcppExport SEXP _treestats_stairs_cpp(SEXP tree_edgeSEXP, SEXP normalizationSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const std::vector<int>& >::type tree_edge(tree_edgeSEXP);
-    rcpp_result_gen = Rcpp::wrap(stairs_cpp(tree_edge));
+    Rcpp::traits::input_parameter< std::string >::type normalization(normalizationSEXP);
+    rcpp_result_gen = Rcpp::wrap(stairs_cpp(tree_edge, normalization));
     return rcpp_result_gen;
 END_RCPP
 }
 // stairs_ltable_cpp
-double stairs_ltable_cpp(const Rcpp::NumericMatrix& ltable_R);
-RcppExport SEXP _treestats_stairs_ltable_cpp(SEXP ltable_RSEXP) {
+double stairs_ltable_cpp(const Rcpp::NumericMatrix& ltable_R, std::string normalization);
+RcppExport SEXP _treestats_stairs_ltable_cpp(SEXP ltable_RSEXP, SEXP normalizationSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type ltable_R(ltable_RSEXP);
-    rcpp_result_gen = Rcpp::wrap(stairs_ltable_cpp(ltable_R));
+    Rcpp::traits::input_parameter< std::string >::type normalization(normalizationSEXP);
+    rcpp_result_gen = Rcpp::wrap(stairs_ltable_cpp(ltable_R, normalization));
     return rcpp_result_gen;
 END_RCPP
 }
 // stairs2_cpp
-double stairs2_cpp(const std::vector<int>& tree_edge);
-RcppExport SEXP _treestats_stairs2_cpp(SEXP tree_edgeSEXP) {
+double stairs2_cpp(const std::vector<int>& tree_edge, std::string normalization);
+RcppExport SEXP _treestats_stairs2_cpp(SEXP tree_edgeSEXP, SEXP normalizationSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const std::vector<int>& >::type tree_edge(tree_edgeSEXP);
-    rcpp_result_gen = Rcpp::wrap(stairs2_cpp(tree_edge));
+    Rcpp::traits::input_parameter< std::string >::type normalization(normalizationSEXP);
+    rcpp_result_gen = Rcpp::wrap(stairs2_cpp(tree_edge, normalization));
     return rcpp_result_gen;
 END_RCPP
 }
 // stairs2_ltable_cpp
-double stairs2_ltable_cpp(const Rcpp::NumericMatrix& ltable_R);
-RcppExport SEXP _treestats_stairs2_ltable_cpp(SEXP ltable_RSEXP) {
+double stairs2_ltable_cpp(const Rcpp::NumericMatrix& ltable_R, std::string normalization);
+RcppExport SEXP _treestats_stairs2_ltable_cpp(SEXP ltable_RSEXP, SEXP normalizationSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type ltable_R(ltable_RSEXP);
-    rcpp_result_gen = Rcpp::wrap(stairs2_ltable_cpp(ltable_R));
+    Rcpp::traits::input_parameter< std::string >::type normalization(normalizationSEXP);
+    rcpp_result_gen = Rcpp::wrap(stairs2_ltable_cpp(ltable_R, normalization));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -427,28 +433,6 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type l_from_R(l_from_RSEXP);
     rcpp_result_gen = Rcpp::wrap(calc_rogers_ltable_cpp(l_from_R));
-    return rcpp_result_gen;
-END_RCPP
-}
-// calc_j_one_cpp
-double calc_j_one_cpp(const std::vector<int>& parent_list);
-RcppExport SEXP _treestats_calc_j_one_cpp(SEXP parent_listSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const std::vector<int>& >::type parent_list(parent_listSEXP);
-    rcpp_result_gen = Rcpp::wrap(calc_j_one_cpp(parent_list));
-    return rcpp_result_gen;
-END_RCPP
-}
-// calc_j_one_ltable_cpp
-double calc_j_one_ltable_cpp(const Rcpp::NumericMatrix& l_from_R);
-RcppExport SEXP _treestats_calc_j_one_ltable_cpp(SEXP l_from_RSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type l_from_R(l_from_RSEXP);
-    rcpp_result_gen = Rcpp::wrap(calc_j_one_ltable_cpp(l_from_R));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -563,6 +547,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type l_from_R(l_from_RSEXP);
     rcpp_result_gen = Rcpp::wrap(calc_four_prong_ltable_cpp(l_from_R));
+    return rcpp_result_gen;
+END_RCPP
+}
+// calc_j_one_ltable_cpp
+double calc_j_one_ltable_cpp(const Rcpp::NumericMatrix& l_from_R);
+RcppExport SEXP _treestats_calc_j_one_ltable_cpp(SEXP l_from_RSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type l_from_R(l_from_RSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_j_one_ltable_cpp(l_from_R));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -775,6 +770,30 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// calc_j_one_cpp
+double calc_j_one_cpp(const std::vector<int>& parent_list);
+RcppExport SEXP _treestats_calc_j_one_cpp(SEXP parent_listSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::vector<int>& >::type parent_list(parent_listSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_j_one_cpp(parent_list));
+    return rcpp_result_gen;
+END_RCPP
+}
+// calc_colless_like_cpp
+double calc_colless_like_cpp(const std::vector<int>& parent_list, std::string f, std::string dissim);
+RcppExport SEXP _treestats_calc_colless_like_cpp(SEXP parent_listSEXP, SEXP fSEXP, SEXP dissimSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::vector<int>& >::type parent_list(parent_listSEXP);
+    Rcpp::traits::input_parameter< std::string >::type f(fSEXP);
+    Rcpp::traits::input_parameter< std::string >::type dissim(dissimSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_colless_like_cpp(parent_list, f, dissim));
+    return rcpp_result_gen;
+END_RCPP
+}
 // avgLadder_cpp
 double avgLadder_cpp(const std::vector<int>& tree_edge);
 RcppExport SEXP _treestats_avgLadder_cpp(SEXP tree_edgeSEXP) {
@@ -834,6 +853,33 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// kde_grid_cpp
+std::vector<double> kde_grid_cpp(double from, double to, int n_grid, const std::vector<double>& x, double sd);
+RcppExport SEXP _treestats_kde_grid_cpp(SEXP fromSEXP, SEXP toSEXP, SEXP n_gridSEXP, SEXP xSEXP, SEXP sdSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type from(fromSEXP);
+    Rcpp::traits::input_parameter< double >::type to(toSEXP);
+    Rcpp::traits::input_parameter< int >::type n_grid(n_gridSEXP);
+    Rcpp::traits::input_parameter< const std::vector<double>& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type sd(sdSEXP);
+    rcpp_result_gen = Rcpp::wrap(kde_grid_cpp(from, to, n_grid, x, sd));
+    return rcpp_result_gen;
+END_RCPP
+}
+// get_eigen_values_tree_cpp
+std::vector<double> get_eigen_values_tree_cpp(const Rcpp::List& phy, int num_threads);
+RcppExport SEXP _treestats_get_eigen_values_tree_cpp(SEXP phySEXP, SEXP num_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type phy(phySEXP);
+    Rcpp::traits::input_parameter< int >::type num_threads(num_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(get_eigen_values_tree_cpp(phy, num_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
 // calc_mpd_cpp
 double calc_mpd_cpp(const std::vector<int>& edge, const std::vector<double>& el);
 RcppExport SEXP _treestats_calc_mpd_cpp(SEXP edgeSEXP, SEXP elSEXP) {
@@ -854,6 +900,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::List& >::type phy(phySEXP);
     rcpp_result_gen = Rcpp::wrap(calc_var_mpd_cpp(phy));
+    return rcpp_result_gen;
+END_RCPP
+}
+// calc_mntd_general_cpp
+double calc_mntd_general_cpp(const Rcpp::List& phy);
+RcppExport SEXP _treestats_calc_mntd_general_cpp(SEXP phySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type phy(phySEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_mntd_general_cpp(phy));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -941,20 +998,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// Lx_tree_weighted
-Rcpp::NumericVector Lx_tree_weighted(const Rcpp::IntegerMatrix& edge, const Rcpp::NumericVector& w, const Rcpp::NumericVector& x, int nNodes);
-RcppExport SEXP _treestats_Lx_tree_weighted(SEXP edgeSEXP, SEXP wSEXP, SEXP xSEXP, SEXP nNodesSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Rcpp::IntegerMatrix& >::type edge(edgeSEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type w(wSEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type x(xSEXP);
-    Rcpp::traits::input_parameter< int >::type nNodes(nNodesSEXP);
-    rcpp_result_gen = Rcpp::wrap(Lx_tree_weighted(edge, w, x, nNodes));
-    return rcpp_result_gen;
-END_RCPP
-}
 // calc_sackin_cpp
 double calc_sackin_cpp(const std::vector<int>& tree_edge, const Rcpp::String& normalization);
 RcppExport SEXP _treestats_calc_sackin_cpp(SEXP tree_edgeSEXP, SEXP normalizationSEXP) {
@@ -1002,26 +1045,28 @@ BEGIN_RCPP
 END_RCPP
 }
 // calc_blum_cpp
-double calc_blum_cpp(const std::vector<int>& tree_edge, bool normalize);
-RcppExport SEXP _treestats_calc_blum_cpp(SEXP tree_edgeSEXP, SEXP normalizeSEXP) {
+double calc_blum_cpp(const std::vector<int>& tree_edge, std::string normalize, double log_base);
+RcppExport SEXP _treestats_calc_blum_cpp(SEXP tree_edgeSEXP, SEXP normalizeSEXP, SEXP log_baseSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const std::vector<int>& >::type tree_edge(tree_edgeSEXP);
-    Rcpp::traits::input_parameter< bool >::type normalize(normalizeSEXP);
-    rcpp_result_gen = Rcpp::wrap(calc_blum_cpp(tree_edge, normalize));
+    Rcpp::traits::input_parameter< std::string >::type normalize(normalizeSEXP);
+    Rcpp::traits::input_parameter< double >::type log_base(log_baseSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_blum_cpp(tree_edge, normalize, log_base));
     return rcpp_result_gen;
 END_RCPP
 }
 // calc_blum_ltable_cpp
-double calc_blum_ltable_cpp(const Rcpp::NumericMatrix& ltab_in, bool normalize);
-RcppExport SEXP _treestats_calc_blum_ltable_cpp(SEXP ltab_inSEXP, SEXP normalizeSEXP) {
+double calc_blum_ltable_cpp(const Rcpp::NumericMatrix& ltab_in, std::string normalize, double log_base);
+RcppExport SEXP _treestats_calc_blum_ltable_cpp(SEXP ltab_inSEXP, SEXP normalizeSEXP, SEXP log_baseSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type ltab_in(ltab_inSEXP);
-    Rcpp::traits::input_parameter< bool >::type normalize(normalizeSEXP);
-    rcpp_result_gen = Rcpp::wrap(calc_blum_ltable_cpp(ltab_in, normalize));
+    Rcpp::traits::input_parameter< std::string >::type normalize(normalizeSEXP);
+    Rcpp::traits::input_parameter< double >::type log_base(log_baseSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_blum_ltable_cpp(ltab_in, normalize, log_base));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1080,6 +1125,74 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// calc_max_clade_basis_cpp
+double calc_max_clade_basis_cpp(const std::vector<int>& tree_edge, const std::string& normalization);
+RcppExport SEXP _treestats_calc_max_clade_basis_cpp(SEXP tree_edgeSEXP, SEXP normalizationSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::vector<int>& >::type tree_edge(tree_edgeSEXP);
+    Rcpp::traits::input_parameter< const std::string& >::type normalization(normalizationSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_max_clade_basis_cpp(tree_edge, normalization));
+    return rcpp_result_gen;
+END_RCPP
+}
+// calc_max_clade_basis_ltable_cpp
+double calc_max_clade_basis_ltable_cpp(const Rcpp::NumericMatrix& ltab_in, std::string normalize);
+RcppExport SEXP _treestats_calc_max_clade_basis_ltable_cpp(SEXP ltab_inSEXP, SEXP normalizeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type ltab_in(ltab_inSEXP);
+    Rcpp::traits::input_parameter< std::string >::type normalize(normalizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_max_clade_basis_ltable_cpp(ltab_in, normalize));
+    return rcpp_result_gen;
+END_RCPP
+}
+// calc_c_k_dist_cpp
+std::vector<size_t> calc_c_k_dist_cpp(const std::vector<int>& tree_edge);
+RcppExport SEXP _treestats_calc_c_k_dist_cpp(SEXP tree_edgeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::vector<int>& >::type tree_edge(tree_edgeSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_c_k_dist_cpp(tree_edge));
+    return rcpp_result_gen;
+END_RCPP
+}
+// weighl1_dist_cpp
+double weighl1_dist_cpp(const std::vector<int>& tree_edge);
+RcppExport SEXP _treestats_weighl1_dist_cpp(SEXP tree_edgeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::vector<int>& >::type tree_edge(tree_edgeSEXP);
+    rcpp_result_gen = Rcpp::wrap(weighl1_dist_cpp(tree_edge));
+    return rcpp_result_gen;
+END_RCPP
+}
+// minmax_adj_cpp
+Rcpp::List minmax_adj_cpp(const Rcpp::List& phy);
+RcppExport SEXP _treestats_minmax_adj_cpp(SEXP phySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type phy(phySEXP);
+    rcpp_result_gen = Rcpp::wrap(minmax_adj_cpp(phy));
+    return rcpp_result_gen;
+END_RCPP
+}
+// minmax_laplace_cpp
+Rcpp::List minmax_laplace_cpp(const Rcpp::List& phy);
+RcppExport SEXP _treestats_minmax_laplace_cpp(SEXP phySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type phy(phySEXP);
+    rcpp_result_gen = Rcpp::wrap(minmax_laplace_cpp(phy));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_beta_cpp", (DL_FUNC) &_treestats_calc_beta_cpp, 5},
@@ -1106,20 +1219,18 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_diameter_ltable_cpp", (DL_FUNC) &_treestats_calc_diameter_ltable_cpp, 2},
     {"_treestats_calc_colless_cpp", (DL_FUNC) &_treestats_calc_colless_cpp, 2},
     {"_treestats_calc_colless_ltable_cpp", (DL_FUNC) &_treestats_calc_colless_ltable_cpp, 2},
-    {"_treestats_calc_eWcolless_cpp", (DL_FUNC) &_treestats_calc_eWcolless_cpp, 1},
-    {"_treestats_calc_eWcolless_ltable_cpp", (DL_FUNC) &_treestats_calc_eWcolless_ltable_cpp, 1},
+    {"_treestats_calc_eWcolless_cpp", (DL_FUNC) &_treestats_calc_eWcolless_cpp, 2},
+    {"_treestats_calc_eWcolless_ltable_cpp", (DL_FUNC) &_treestats_calc_eWcolless_ltable_cpp, 2},
     {"_treestats_ILnumber_cpp", (DL_FUNC) &_treestats_ILnumber_cpp, 1},
     {"_treestats_ILnumber_ltable_cpp", (DL_FUNC) &_treestats_ILnumber_ltable_cpp, 1},
     {"_treestats_calc_rquartet_cpp", (DL_FUNC) &_treestats_calc_rquartet_cpp, 1},
     {"_treestats_calc_rquartet_ltable_cpp", (DL_FUNC) &_treestats_calc_rquartet_ltable_cpp, 1},
-    {"_treestats_stairs_cpp", (DL_FUNC) &_treestats_stairs_cpp, 1},
-    {"_treestats_stairs_ltable_cpp", (DL_FUNC) &_treestats_stairs_ltable_cpp, 1},
-    {"_treestats_stairs2_cpp", (DL_FUNC) &_treestats_stairs2_cpp, 1},
-    {"_treestats_stairs2_ltable_cpp", (DL_FUNC) &_treestats_stairs2_ltable_cpp, 1},
+    {"_treestats_stairs_cpp", (DL_FUNC) &_treestats_stairs_cpp, 2},
+    {"_treestats_stairs_ltable_cpp", (DL_FUNC) &_treestats_stairs_ltable_cpp, 2},
+    {"_treestats_stairs2_cpp", (DL_FUNC) &_treestats_stairs2_cpp, 2},
+    {"_treestats_stairs2_ltable_cpp", (DL_FUNC) &_treestats_stairs2_ltable_cpp, 2},
     {"_treestats_calc_rogers_cpp", (DL_FUNC) &_treestats_calc_rogers_cpp, 1},
     {"_treestats_calc_rogers_ltable_cpp", (DL_FUNC) &_treestats_calc_rogers_ltable_cpp, 1},
-    {"_treestats_calc_j_one_cpp", (DL_FUNC) &_treestats_calc_j_one_cpp, 1},
-    {"_treestats_calc_j_one_ltable_cpp", (DL_FUNC) &_treestats_calc_j_one_ltable_cpp, 1},
     {"_treestats_calc_Ibased_cpp", (DL_FUNC) &_treestats_calc_Ibased_cpp, 1},
     {"_treestats_calc_Ibased_ltable_cpp", (DL_FUNC) &_treestats_calc_Ibased_ltable_cpp, 1},
     {"_treestats_pitchforks_ltable_cpp", (DL_FUNC) &_treestats_pitchforks_ltable_cpp, 1},
@@ -1130,6 +1241,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_root_imbalance_ltable_cpp", (DL_FUNC) &_treestats_calc_root_imbalance_ltable_cpp, 1},
     {"_treestats_calc_double_cherries_ltable_cpp", (DL_FUNC) &_treestats_calc_double_cherries_ltable_cpp, 1},
     {"_treestats_calc_four_prong_ltable_cpp", (DL_FUNC) &_treestats_calc_four_prong_ltable_cpp, 1},
+    {"_treestats_calc_j_one_ltable_cpp", (DL_FUNC) &_treestats_calc_j_one_ltable_cpp, 1},
     {"_treestats_check_is_binary_rcpp", (DL_FUNC) &_treestats_check_is_binary_rcpp, 1},
     {"_treestats_calc_max_del_width_cpp", (DL_FUNC) &_treestats_calc_max_del_width_cpp, 1},
     {"_treestats_calc_max_del_width_ltable_cpp", (DL_FUNC) &_treestats_calc_max_del_width_ltable_cpp, 1},
@@ -1149,13 +1261,18 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_calc_mw_over_md_cpp", (DL_FUNC) &_treestats_calc_mw_over_md_cpp, 1},
     {"_treestats_calc_mw_over_md_ltable_cpp", (DL_FUNC) &_treestats_calc_mw_over_md_ltable_cpp, 1},
     {"_treestats_calc_root_imbalance_cpp", (DL_FUNC) &_treestats_calc_root_imbalance_cpp, 1},
+    {"_treestats_calc_j_one_cpp", (DL_FUNC) &_treestats_calc_j_one_cpp, 1},
+    {"_treestats_calc_colless_like_cpp", (DL_FUNC) &_treestats_calc_colless_like_cpp, 3},
     {"_treestats_avgLadder_cpp", (DL_FUNC) &_treestats_avgLadder_cpp, 1},
     {"_treestats_max_ladder_cpp", (DL_FUNC) &_treestats_max_ladder_cpp, 1},
     {"_treestats_get_eigen_values_arma_cpp", (DL_FUNC) &_treestats_get_eigen_values_arma_cpp, 1},
     {"_treestats_prep_adj_mat", (DL_FUNC) &_treestats_prep_adj_mat, 3},
     {"_treestats_outer_cpp", (DL_FUNC) &_treestats_outer_cpp, 3},
+    {"_treestats_kde_grid_cpp", (DL_FUNC) &_treestats_kde_grid_cpp, 5},
+    {"_treestats_get_eigen_values_tree_cpp", (DL_FUNC) &_treestats_get_eigen_values_tree_cpp, 2},
     {"_treestats_calc_mpd_cpp", (DL_FUNC) &_treestats_calc_mpd_cpp, 2},
     {"_treestats_calc_var_mpd_cpp", (DL_FUNC) &_treestats_calc_var_mpd_cpp, 1},
+    {"_treestats_calc_mntd_general_cpp", (DL_FUNC) &_treestats_calc_mntd_general_cpp, 1},
     {"_treestats_calc_mntd_cpp", (DL_FUNC) &_treestats_calc_mntd_cpp, 1},
     {"_treestats_calc_mntd_ltable_cpp", (DL_FUNC) &_treestats_calc_mntd_ltable_cpp, 1},
     {"_treestats_calc_inv_path_cpp", (DL_FUNC) &_treestats_calc_inv_path_cpp, 3},
@@ -1163,18 +1280,23 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_l_to_newick", (DL_FUNC) &_treestats_l_to_newick, 2},
     {"_treestats_imbalance_steps_cpp", (DL_FUNC) &_treestats_imbalance_steps_cpp, 2},
     {"_treestats_Ax_tree", (DL_FUNC) &_treestats_Ax_tree, 4},
-    {"_treestats_Lx_tree_weighted", (DL_FUNC) &_treestats_Lx_tree_weighted, 4},
     {"_treestats_calc_sackin_cpp", (DL_FUNC) &_treestats_calc_sackin_cpp, 2},
     {"_treestats_calc_sackin_ltable_cpp", (DL_FUNC) &_treestats_calc_sackin_ltable_cpp, 2},
     {"_treestats_calc_tot_coph_cpp", (DL_FUNC) &_treestats_calc_tot_coph_cpp, 1},
     {"_treestats_calc_tot_coph_ltable_cpp", (DL_FUNC) &_treestats_calc_tot_coph_ltable_cpp, 1},
-    {"_treestats_calc_blum_cpp", (DL_FUNC) &_treestats_calc_blum_cpp, 2},
-    {"_treestats_calc_blum_ltable_cpp", (DL_FUNC) &_treestats_calc_blum_ltable_cpp, 2},
+    {"_treestats_calc_blum_cpp", (DL_FUNC) &_treestats_calc_blum_cpp, 3},
+    {"_treestats_calc_blum_ltable_cpp", (DL_FUNC) &_treestats_calc_blum_ltable_cpp, 3},
     {"_treestats_cherries_cpp", (DL_FUNC) &_treestats_cherries_cpp, 1},
     {"_treestats_calc_double_cherries_cpp", (DL_FUNC) &_treestats_calc_double_cherries_cpp, 1},
     {"_treestats_calc_four_prong_cpp", (DL_FUNC) &_treestats_calc_four_prong_cpp, 1},
     {"_treestats_cherries_ltable_cpp", (DL_FUNC) &_treestats_cherries_ltable_cpp, 1},
     {"_treestats_pitchforks_cpp", (DL_FUNC) &_treestats_pitchforks_cpp, 1},
+    {"_treestats_calc_max_clade_basis_cpp", (DL_FUNC) &_treestats_calc_max_clade_basis_cpp, 2},
+    {"_treestats_calc_max_clade_basis_ltable_cpp", (DL_FUNC) &_treestats_calc_max_clade_basis_ltable_cpp, 2},
+    {"_treestats_calc_c_k_dist_cpp", (DL_FUNC) &_treestats_calc_c_k_dist_cpp, 1},
+    {"_treestats_weighl1_dist_cpp", (DL_FUNC) &_treestats_weighl1_dist_cpp, 1},
+    {"_treestats_minmax_adj_cpp", (DL_FUNC) &_treestats_minmax_adj_cpp, 1},
+    {"_treestats_minmax_laplace_cpp", (DL_FUNC) &_treestats_minmax_laplace_cpp, 1},
     {NULL, NULL, 0}
 };
 

@@ -32,11 +32,11 @@ double calc_colless_cpp(const std::vector<int>& parent_list,
 
   if (normalization == "yule") {
     size_t n  = parent_list.size() / 4 + 1;
-    output = correction::correct_yule(output, n);
+    output = correction_colless::correct_yule(output, n);
   }
   if (normalization == "pda") {
     size_t n  = parent_list.size() / 4 + 1;
-    output = correction::correct_pda(output, n);
+    output = correction_colless::correct_pda(output, n);
   }
   return output;
 }
@@ -49,26 +49,53 @@ double calc_colless_ltable_cpp(const Rcpp::NumericMatrix& l_from_R,
   double output = static_cast<double>(s.colless());
 
   if (normalization == "yule") {
-    output = correction::correct_yule(output, s.size());
+    output = correction_colless::correct_yule(output, s.size());
   }
   if (normalization == "pda") {
-    output = correction::correct_pda(output, s.size());
+    output = correction_colless::correct_pda(output, s.size());
   }
   return output;
 }
 
-// [[Rcpp::export]]
-double calc_eWcolless_cpp(const std::vector<int>& parent_list) {
-  colless_tree::colless_tree colless_tree(parent_list);
-  double s = colless_tree.calc_stat(calc_ew_colless);
-  return s * 1.0 / (colless_tree.size() - 1);
+double normalize_ew_colless(double stat, size_t n) {
+  bool is_even = !(n % 2);
+  double correction = 0.0;
+  if (is_even) {
+    auto numerator = 4 * n * (n - 1) * (harmonic(n) - harmonic(n / 2)) - n;
+    auto denumerator = 6 * (n - 1) * (n - 2);
+
+    correction = numerator / denumerator;
+  } else {
+    auto numerator = 4 * n * (n - 2) * (harmonic(n - 1) -
+                     harmonic((n - 1) / 2)) - n + 3;
+    auto denumerator = 6 * (n - 2) * (n - 2);
+    correction = numerator / denumerator;
+  }
+  return stat / correction;
 }
 
 // [[Rcpp::export]]
-double calc_eWcolless_ltable_cpp(const Rcpp::NumericMatrix& l_from_R) {
+double calc_eWcolless_cpp(const std::vector<int>& parent_list,
+                          std::string normalize) {
+  colless_tree::colless_tree colless_tree(parent_list);
+  double s = colless_tree.calc_stat(calc_ew_colless);
+  auto answ = s * 1.0 / (colless_tree.size() - 1);
+  if (normalize == "yule") {
+    answ = normalize_ew_colless(answ, colless_tree.size());
+  }
+  return answ;
+}
+
+// [[Rcpp::export]]
+double calc_eWcolless_ltable_cpp(const Rcpp::NumericMatrix& l_from_R,
+                                 std::string normalize) {
   auto l_in_cpp = convert_to_ltable(l_from_R);
   colless_stat_ltable s(l_in_cpp);
-  return s.ew_colless();
+  auto answ = s.ew_colless();
+  if (normalize == "yule") {
+    answ = normalize_ew_colless(answ, l_in_cpp.size());
+  }
+  return answ;
 }
 
 // [[Rcpp::export]]
@@ -96,32 +123,82 @@ double calc_rquartet_ltable_cpp(const Rcpp::NumericMatrix& ltable_R) {
   return 3.0 * c.count_rquartet();
 }
 
+double correct_stairs1(double stat, size_t n) {
+  // correction under the expectation of the Yule model
+  bool is_even = n % 2 == 0;
+
+  double correction = is_even ?
+    2 * n * (harmonic((n / 2) - 1) - harmonic(n - 1) + 1) :       // even
+    2 * n * (harmonic((n - 1) / 2) - harmonic(n - 1) + 1) - 2;    // odd
+
+  correction *= 1.0 / (n - 1);
+
+  stat *= 1.0 / correction;
+  return stat;
+}
+
+double correct_stairs2(double stat, size_t n) {
+  double correction;
+  if (n % 2 == 0) {     // even
+    correction = 2 * n * harmonic2(n - 1) - n * harmonic2(n / 2)  -
+                 2 * (harmonic(n - 1) - harmonic(n / 2)) - (n - 1);
+  } else {              // odd
+    correction = 2 * n * harmonic2(n - 1) - n * harmonic2((n - 1) / 2)  -
+                 2 * (harmonic(n - 1) - harmonic((n - 1) / 2)) - (n - 1);
+  }
+  correction *= 1.0 / (n - 1);
+  stat *= 1.0 / correction;
+  return stat;
+}
+
 // [[Rcpp::export]]
-double stairs_cpp(const std::vector<int>& tree_edge) {
+double stairs_cpp(const std::vector<int>& tree_edge,
+                  std::string normalization) {
   colless_tree::colless_tree focal_tree(tree_edge);
   double s = focal_tree.calc_stat(&calc_stairs);
-  return s * 1.0 / focal_tree.size();
+
+  auto answ = s * 1.0 / focal_tree.size();
+  if (normalization == "yule") {
+    size_t n  = tree_edge.size() / 4 + 1;
+    answ = correct_stairs1(answ, n);
+  }
+  return answ;
 }
 
 // [[Rcpp::export]]
-double stairs_ltable_cpp(const Rcpp::NumericMatrix& ltable_R) {
+double stairs_ltable_cpp(const Rcpp::NumericMatrix& ltable_R,
+                         std::string normalization) {
   auto local_ltab = convert_to_ltable(ltable_R);
   colless_stat_ltable c(local_ltab);
-  return c.count_stairs();
+  auto answ = c.count_stairs();
+  if (normalization == "yule") {
+    answ = correct_stairs1(answ, local_ltab.size());
+  }
+  return answ;
 }
 
 // [[Rcpp::export]]
-double stairs2_cpp(const std::vector<int>& tree_edge) {
+double stairs2_cpp(const std::vector<int>& tree_edge,
+                   std::string normalization) {
   colless_tree::colless_tree focal_tree(tree_edge);
   double s = focal_tree.calc_stat(&calc_stairs2);
-  return s * 1.0 / focal_tree.size();
+  auto answ = s * 1.0 / focal_tree.size();
+  if (normalization == "yule") {
+    answ = correct_stairs2(answ, focal_tree.size());
+  }
+  return answ;
 }
 
 // [[Rcpp::export]]
-double stairs2_ltable_cpp(const Rcpp::NumericMatrix& ltable_R) {
+double stairs2_ltable_cpp(const Rcpp::NumericMatrix& ltable_R,
+                          std::string normalization) {
   auto local_ltab = convert_to_ltable(ltable_R);
   colless_stat_ltable c(local_ltab);
-  return c.count_stairs2();
+  auto answ = c.count_stairs2();
+  if (normalization == "yule") {
+    answ = correct_stairs2(answ, local_ltab.size());
+  }
+  return answ;
 }
 
 // [[Rcpp::export]]
@@ -135,19 +212,6 @@ double calc_rogers_ltable_cpp(const Rcpp::NumericMatrix& l_from_R) {
   auto l_in_cpp = convert_to_ltable(l_from_R);
   colless_stat_ltable s(l_in_cpp);
   return s.rogers();
-}
-
-// [[Rcpp::export]]
-double calc_j_one_cpp(const std::vector<int>& parent_list) {
-  colless_tree::colless_tree colless_tree(parent_list);
-  return colless_tree.calc_j_one(&calc_j_one);
-}
-
-// [[Rcpp::export]]
-double calc_j_one_ltable_cpp(const Rcpp::NumericMatrix& l_from_R) {
-  auto l_in_cpp = convert_to_ltable(l_from_R);
-  colless_stat_ltable s(l_in_cpp);
-  return s.collect_j_one();
 }
 
 // [[Rcpp::export]]
@@ -171,6 +235,17 @@ size_t pitchforks_ltable_cpp(const Rcpp::NumericMatrix& ltable_R) {
   return c.count_pitchforks();
 }
 
+double colless_corr_yule(size_t n) {
+  double numerator = 0.0;
+  if (n % 2 == 0) {  // even number of tips
+    numerator = 2 * n * (harmonic(n / 2) - 1);
+  } else {
+    numerator = 2 * n * (harmonic((n - 1) / 2) - 1) + 2;
+  }
+  auto answer = numerator * 1.0 / ((n - 2) * (n - 1));
+  return answer;
+}
+
 // [[Rcpp::export]]
 double calc_colless_corr_cpp(const std::vector<int>& parent_list,
                              std::string normalization) {
@@ -182,17 +257,7 @@ double calc_colless_corr_cpp(const std::vector<int>& parent_list,
   output *= 2.0 / ((n - 1) * (n - 2));
 
   if (normalization == "yule") {
-    auto expected_val_yule = 2.0 * n / ((n - 1) * (n - 2));
-
-    double sum_thing = 0.0;
-    if (n % 2 == 0) {  // even number of tips
-      for (size_t j = 2; j < n / 2; ++j) sum_thing += 1.0 / j;
-    } else {
-      sum_thing = 1.0 / n;
-      for (size_t j = 2; j < (n - 1) / 2; ++j) sum_thing += 1.0 / j;
-    }
-
-    expected_val_yule *= sum_thing;
+    auto expected_val_yule = colless_corr_yule(n);
 
     output *= 1.0 / expected_val_yule;
   }
@@ -211,20 +276,20 @@ double calc_colless_corr_ltable_cpp(const Rcpp::NumericMatrix& l_from_R,
   output *= 2.0 / ((n - 1) * (n - 2));
 
   if (normalization == "yule") {
-    auto expected_val_yule = 2.0 * n / ((n - 1) * (n - 2));
-
-    double sum_thing = 0.0;
-    if (n % 2 == 0) {  // even number of tips
-      for (size_t j = 2; j < n / 2; ++j) sum_thing += 1.0 / j;
-    } else {
-      sum_thing = 1.0 / n;
-      for (size_t j = 2; j < (n - 1) / 2; ++j) sum_thing += 1.0 / j;
-    }
-    expected_val_yule *= sum_thing;
+    double expected_val_yule = colless_corr_yule(n);
 
     output *= 1.0 / expected_val_yule;
   }
   return output;
+}
+
+double colless_corr_quad(size_t n) {
+  auto expected_yule = n * (n + 1);
+  double sum_thing = 0.0;
+  for (size_t i = 1; i <= n; ++i) sum_thing += 1.0 / i;
+
+  expected_yule -= 2 * n * sum_thing;
+  return expected_yule;
 }
 
 // [[Rcpp::export]]
@@ -234,11 +299,7 @@ double calc_colless_quad_cpp(const std::vector<int>& parent_list,
   double output = focal_tree.calc_stat(&calc_colless_quad);
   if (normalization == "yule") {
     size_t n = focal_tree.size() + 1;
-    auto expected_yule = n * (n + 1);
-    double sum_thing = 0.0;
-    for (size_t i = 1; i <= n; ++i) sum_thing += 1.0 / i;
-
-    expected_yule -= 2 * n * sum_thing;
+    auto expected_yule = colless_corr_quad(n);
 
     output *= 1.0 / expected_yule;
   }
@@ -255,12 +316,7 @@ double calc_colless_quad_ltable_cpp(const Rcpp::NumericMatrix& l_from_R,
 
   if (normalization == "yule") {
     size_t n = s.size();
-    auto expected_yule = n * (n + 1);
-    double sum_thing = 0.0;
-    for (size_t i = 1; i <= n; ++i) sum_thing += 1.0 / i;
-
-    expected_yule -= 2 * n * sum_thing;
-
+    auto expected_yule = colless_corr_quad(n);
     output *= 1.0 / expected_yule;
   }
   return output;
@@ -285,4 +341,11 @@ double calc_four_prong_ltable_cpp(const Rcpp::NumericMatrix& l_from_R) {
   auto l_in_cpp = convert_to_ltable(l_from_R);
   colless_stat_ltable s(l_in_cpp);
   return s.calc_four_prong();
+}
+
+// [[Rcpp::export]]
+double calc_j_one_ltable_cpp(const Rcpp::NumericMatrix& l_from_R) {
+  auto l_in_cpp = convert_to_ltable(l_from_R);
+  colless_stat_ltable s(l_in_cpp);
+  return s.collect_j_one();
 }

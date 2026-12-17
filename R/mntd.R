@@ -16,15 +16,15 @@ mntd <- function(phy) {
 
   if (inherits(phy, "matrix")) {
     if (sum(phy[, 4] != -1)) {
-      # we now have to do it brute force:
+      # extinct lineages: not ultrametric, use the general algorithm
       phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
-      return(brute_mntd(phy))
+      return(calc_mntd_general_cpp(phy))
     }
     return(calc_mntd_ltable_cpp(phy))
   }
   if (inherits(phy, "phylo")) {
     if (!ape::is.ultrametric(phy, option = 2)) {
-      return(brute_mntd(phy)) # slower though
+      return(calc_mntd_general_cpp(phy))
     }
     return(calc_mntd_cpp(phy))
   }

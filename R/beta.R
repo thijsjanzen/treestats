@@ -15,10 +15,8 @@
 #' The lower bound of the beta splitting parameter is -2.
 #' @param phy phylogeny or ltable
 #' @param upper_lim Upper limit for beta parameter, default = 10.
-#' @param algorithm optimization algorithm used, default is "COBYLA"
-#' (Constrained Optimization BY Linear Approximations), also available are
-#' "subplex" and "simplex". Subplex and Simplex seem to have difficulties with
-#' unbalanced trees, e.g. if beta < 0.
+#' @param algorithm optimization algorithm used, either "subplex" (default)
+#' or "simplex" (Nelder-Mead).
 #' @param abs_tol absolute stopping criterion of optimization. Default is 1e-4.
 #' @param rel_tol relative stopping criterion of optimization. Default is 1e-6.
 #' @return Beta value
@@ -37,7 +35,7 @@
 #' beta_statistic(unbalanced_tree) # should be approximately -2
 beta_statistic <- function(phy,
                            upper_lim = 10,
-                           algorithm = "COBYLA",
+                           algorithm = "subplex",
                            abs_tol = 1e-4,
                            rel_tol = 1e-6) {
   check_tree(phy,

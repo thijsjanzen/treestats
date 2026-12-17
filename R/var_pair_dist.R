@@ -6,6 +6,8 @@
 #' @references  Webb, C., D. Ackerly, M. McPeek, and M. Donoghue. 2002.
 #' Phylogenies and community ecology. Annual Review of Ecology and
 #' Systematics 33:475-505.
+#' @details The population variance (divided by the number of tip pairs,
+#' n(n - 1)/2) is returned, not the sample variance returned by stats::var().
 #' @export
 var_pair_dist <- function(phy) {
   check_tree(phy,
@@ -14,7 +16,7 @@ var_pair_dist <- function(phy) {
              require_rooted = FALSE)
 
   if (inherits(phy, "matrix")) {
-    phy <- treestats::l_to_phylo(phy)
+    phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
   }
   if (inherits(phy, "phylo")) {
 

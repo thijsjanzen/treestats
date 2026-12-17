@@ -7,7 +7,7 @@
 beta_statistic(
   phy,
   upper_lim = 10,
-  algorithm = "COBYLA",
+  algorithm = "subplex",
   abs_tol = 1e-04,
   rel_tol = 1e-06
 )
@@ -17,10 +17,8 @@ beta_statistic(
 
 \item{upper_lim}{Upper limit for beta parameter, default = 10.}
 
-\item{algorithm}{optimization algorithm used, default is "COBYLA"
-(Constrained Optimization BY Linear Approximations), also available are
-"subplex" and "simplex". Subplex and Simplex seem to have difficulties with
-unbalanced trees, e.g. if beta < 0.}
+\item{algorithm}{optimization algorithm used, either "subplex" (default)
+or "simplex" (Nelder-Mead).}
 
 \item{abs_tol}{absolute stopping criterion of optimization. Default is 1e-4.}
 

@@ -16,9 +16,8 @@
 #include <algorithm>
 #include <string>
 
+#include "util.h"    // NOLINT [build/include_subdir]"
 #include "binom.h"   // NOLINT [build/include_subdir]
-
-using ltable = std::vector< std::array<double, 4>>;
 
 inline double calc_sackin(const ltable& ltable_,
                    std::string normalization) {
@@ -78,7 +77,7 @@ class stat {
     if (start_index != static_cast<int>(ltable_.size())) {
       return find_parent(ltable_, focal_id, ltable_.size());
     } else {
-      throw "out of bounds";
+      throw std::runtime_error("out of bounds");
     }
   }
 
@@ -105,7 +104,26 @@ class stat {
     return tot_coph;
   }
 
-  double calc_blum(bool normalize) {
+  double calc_blum(double log_base) {
+    std::vector< int > s_values(ltable_.size(), 1);
+    for (size_t i = ltable_.size() - 1; i > 0; i--) {
+      int parent_index = abs(static_cast<int>(ltable_[i][1])) - 1;
+      s_values[parent_index] += s_values[i];
+      s_values[i] = s_values[parent_index];
+    }
+
+    double base_log = log(log_base);
+    double s = 0.0;
+    for (size_t i = 1; i < s_values.size(); ++i) {
+      if (s_values[i] != 0.0) {
+        s += log(1.0 * s_values[i] - 1.0) / base_log;
+      }
+    }
+
+    return s;
+  }
+
+  double calc_max_clade_basis() {
     std::vector< int > s_values(ltable_.size(), 1);
     for (size_t i = ltable_.size() - 1; i > 0; i--) {
       int parent_index = abs(static_cast<int>(ltable_[i][1])) - 1;
@@ -114,14 +132,11 @@ class stat {
     }
 
     double s = 0.0;
-    for (size_t i = 1; i < s_values.size(); ++i) {
-      if (s_values[i] != 0.0) {
-        s += log2(1.0 * s_values[i] - 1.0);
+    for (size_t i = 2; i < s_values.size(); ++i) {
+      double k = static_cast<double>(s_values[i]);
+      if (k > 1) {
+        s += 1.0 / (1.0 * k * (k + 1));
       }
-    }
-
-    if (normalize) {
-      s *= 1.0 / ltable_.size();
     }
 
     return s;

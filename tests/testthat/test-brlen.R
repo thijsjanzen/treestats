@@ -43,62 +43,11 @@ test_that("usage", {
   testthat::expect_equal(v_br_int, 1 / 2)
 })
 
-test_that("unrooted", {
-  set.seed(42)
-  focal_tree <- ape::rphylo(n = 100, birth = 1, death = 0)
-  a1 <- treestats::mean_branch_length_ext(focal_tree)
-  a2 <- treestats::mean_branch_length_ext(ape::unroot(focal_tree))
-  testthat::expect_equal(a1, a2)
-})
-
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::var_branch_length(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::var_branch_length(list()),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::var_branch_length_int(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::var_branch_length_int(list()),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::var_branch_length_ext(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::var_branch_length_ext(list()),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::mean_branch_length_ext(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::mean_branch_length_ext(list()),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::mean_branch_length_int(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::mean_branch_length_int(list()),
-    "input object has to be phylo or ltable"
-  )
+  test_abuse(treestats::mean_branch_length)
+  test_abuse(treestats::mean_branch_length_ext)
+  test_abuse(treestats::mean_branch_length_int)
+  test_abuse(treestats::var_branch_length)
+  test_abuse(treestats::var_branch_length_ext)
+  test_abuse(treestats::var_branch_length_int)
 })

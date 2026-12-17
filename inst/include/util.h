@@ -132,3 +132,28 @@ inline bool is_binary(const std::vector<int>& tree_edge) {
 inline bool is_poly(const std::vector<int>& tree_edge) {
   return !is_binary(tree_edge);
 }
+
+inline double harmonic(const size_t n) {
+  double s = 0.0;
+  for (size_t k = 1; k <= n; ++k) {
+    s += 1.0 / k;
+  }
+  return s;
+}
+
+inline double harmonic2(const size_t n) {
+  double s = 0.0;
+  for (size_t k = 1; k <= n; ++k) {
+    s += 1.0 / (k * k);
+  }
+  return s;
+}
+
+inline int find_root_no(const std::vector<int>& tree_edge) {
+  int root_no = tree_edge[0];
+  for (size_t i = 2; i < tree_edge.size(); i += 2) {
+    if (tree_edge[i] < root_no) root_no = tree_edge[i];
+  }
+  return root_no;
+}
+

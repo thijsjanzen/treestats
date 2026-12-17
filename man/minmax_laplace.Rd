@@ -9,15 +9,13 @@ minmax_laplace(phy, use_rspectra = TRUE, force_min = FALSE)
 \arguments{
 \item{phy}{phylo object or ltable}
 
-\item{use_rspectra}{boolean to indicate whether the helping package RSpectra
-should be used, in which case only the minimum and maximum values are
-returned, and not the full list of eigenvalues, which makes the computation
-much faster.}
+\item{use_rspectra}{if TRUE (default), only the minimum and maximum
+eigenvalues are calculated, with the fast method described above (despite
+the name, RSpectra is no longer needed for this). If FALSE, all eigenvalues
+are calculated from the full matrix and returned as well, which is slow.}
 
-\item{force_min}{boolean to indicate whether or not to also calculate
-the minimum positive eigenvalue if the tree is larger than 23170 tips.
-Default is FALSE, as this can be very slow, but in some cases might be
-of interest.}
+\item{force_min}{deprecated and ignored: the minimum positive eigenvalue
+is now computed for trees of any size.}
 }
 \value{
 List with the minimum and maximum eigenvalues
@@ -26,12 +24,17 @@ List with the minimum and maximum eigenvalues
 Calculates the eigenvalues of the Laplacian Matrix, where the
 Laplacian matrix is the matrix representation of a graph, in this case a
 phylogeny.
-When the R package \pkg{RSpectra} is available, a faster
-calculation can be used, which does not calculate all eigenvalues, but only
-the maximum and minimum. As such, when using this option, the vector of all
-eigenvalues is not returned.
+By default, only the minimum positive and the maximum eigenvalue are
+calculated, without building the matrix: for a tree, the number of
+eigenvalues below any value x follows from a single pass from the tips to
+the root (Jacobs & Trevisan 2011), so both eigenvalues are found by
+bisection, in O(n) memory and for trees of any size. Eigenvalues smaller
+than 1e-13 times the largest eigenvalue are treated as zero.
 }
 \references{
 Chindelevitch, Leonid, et al. "Network science inspires novel
 tree shape statistics." Plos one 16.12 (2021): e0259877.
+
+Jacobs, David P., and Vilmar Trevisan. "Locating the eigenvalues
+of trees." Linear Algebra and its Applications 434.1 (2011): 81-88.
 }

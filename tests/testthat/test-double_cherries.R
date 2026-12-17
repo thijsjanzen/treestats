@@ -26,18 +26,10 @@ test_that("usage", {
 test_that("polytomies", {
   for (focal_tree in poly_trees) {
     res <- try_stat(focal_tree, treestats::double_cherries)
-    testthat::expect_true(!is.na(res))
+    testthat::expect_false(is.na(res))
   }
 })
 
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::double_cherries(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::double_cherries(list()),
-    "input object has to be phylo or ltable"
-  )
+  test_abuse(treestats::double_cherries)
 })

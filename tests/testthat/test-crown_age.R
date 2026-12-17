@@ -2,25 +2,10 @@ context("crown_age")
 
 test_that("usage", {
   if (requireNamespace("adephylo")) {
-    age1 <- treestats::tree_height(extant_tree)
-    age2 <- max(adephylo::distRoot(extant_tree))
-    testthat::expect_equal(age1, age2)
 
-    # now with ltable:
-    age3 <- treestats::tree_height(treestats::phylo_to_l(extant_tree))
-    testthat::expect_equal(age3, age2)
+    ref_func <- function(phy) max(adephylo::distRoot(phy))
 
-
-    # now, more challenging, with extinct lineages:
-    age1 <- treestats::tree_height(complete_tree)
-    age2 <- max(adephylo::distRoot(complete_tree))
-    testthat::expect_equal(age1, age2)
-
-    # and now with crown age:
-    focal_tree <- ape::rbdtree(birth = 1, death = 0.3, Tmax = 3)
-
-    age1 <- treestats::crown_age(focal_tree)
-    testthat::expect_equal(age1, 3)
+    standard_test(treestats::tree_height, ref_func)
 
     # and now without root.edge
     focal_tree <- ape::rphylo(100, 1, 0)
@@ -47,27 +32,7 @@ test_that("polytomies", {
   }
 })
 
-
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::crown_age(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::crown_age(list()),
-    "input object has to be phylo or ltable"
-  )
-})
-
-test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::tree_height(10),
-    "input object has to be of class phylo"
-  )
-
-  testthat::expect_error(
-    treestats::tree_height(list()),
-    "input object has to be of class phylo"
-  )
+  test_abuse(treestats::crown_age)
+  test_abuse(treestats::tree_height)
 })

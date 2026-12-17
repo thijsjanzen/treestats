@@ -18,25 +18,28 @@ test_that("usage", {
 
   testthat::expect_equal(j_one_1_l, 1)
   testthat::expect_equal(j_one_2_l, 0.1085403, tolerance = 0.001)
+
+
+  ref_func <- function(phy) {
+    n <- treestats::number_of_lineages(phy)
+    sack <- treestats::sackin(phy)
+    j_one_alt <- n * log2(n) / sack
+    return(j_one_alt)
+  }
+  standard_test(treestats::j_one, ref_func)
 })
 
-test_that("polytomies", {
-  # phyloTop does not support non-binary trees, so no comparison possible.
-  for (focal_tree in poly_trees) {
-    local_stat <- try_stat(focal_tree, treestats::j_one)
-    testthat::expect_true(is.na(local_stat))
+test_that("usage2", {
+  if (requireNamespace("TreeTools")) {
+    standard_test(treestats::j_one, TreeTools::J1Index)
   }
 })
 
-
+test_that("polytomies", {
+  if (requireNamespace("TreeTools")) {
+    test_polytomies(treestats::j_one, TreeTools::J1Index)
+  }
+})
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::j_one(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::j_one(list()),
-    "input object has to be phylo or ltable"
-  )
+  test_abuse(treestats::j_one)
 })

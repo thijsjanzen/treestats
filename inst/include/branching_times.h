@@ -42,7 +42,28 @@ inline std::vector< double > branching_times(
   return xx;
 }
 
+// Throws a clean R error if the phylo object lacks usable branch lengths.
+// Rcpp::stop() is turned into an R error by the Rcpp export wrapper.
+inline void check_edge_lengths(const Rcpp::List& phy) {
+  if (!phy.containsElementNamed("edge.length") ||
+      Rf_isNull(phy["edge.length"])) {
+    Rcpp::stop("the tree has no branch lengths (phy$edge.length is missing); "
+               "branching times and ltables require branch lengths");
+  }
+  Rcpp::NumericVector edge_length = phy["edge.length"];
+  Rcpp::NumericMatrix edge = phy["edge"];
+  if (edge_length.size() != edge.nrow()) {
+    Rcpp::stop("length of phy$edge.length (%d) does not match the number of "
+               "edges (%d)", edge_length.size(), edge.nrow());
+  }
+  if (Rcpp::is_true(Rcpp::any(Rcpp::is_na(edge_length)))) {
+    Rcpp::stop("phy$edge.length contains NA values");
+  }
+}
+
 inline std::vector< double > branching_times_phy(const Rcpp::List& phy) {
+  check_edge_lengths(phy);
+
   using edge_table = std::vector< std::array< size_t, 2 >>;
 
   std::vector< double > edge_length = phy["edge.length"];

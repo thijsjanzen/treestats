@@ -97,12 +97,12 @@ calc_colless_ltable_cpp <- function(l_from_R, normalization) {
     .Call('_treestats_calc_colless_ltable_cpp', PACKAGE = 'treestats', l_from_R, normalization)
 }
 
-calc_eWcolless_cpp <- function(parent_list) {
-    .Call('_treestats_calc_eWcolless_cpp', PACKAGE = 'treestats', parent_list)
+calc_eWcolless_cpp <- function(parent_list, normalize) {
+    .Call('_treestats_calc_eWcolless_cpp', PACKAGE = 'treestats', parent_list, normalize)
 }
 
-calc_eWcolless_ltable_cpp <- function(l_from_R) {
-    .Call('_treestats_calc_eWcolless_ltable_cpp', PACKAGE = 'treestats', l_from_R)
+calc_eWcolless_ltable_cpp <- function(l_from_R, normalize) {
+    .Call('_treestats_calc_eWcolless_ltable_cpp', PACKAGE = 'treestats', l_from_R, normalize)
 }
 
 ILnumber_cpp <- function(tree_edge) {
@@ -121,20 +121,20 @@ calc_rquartet_ltable_cpp <- function(ltable_R) {
     .Call('_treestats_calc_rquartet_ltable_cpp', PACKAGE = 'treestats', ltable_R)
 }
 
-stairs_cpp <- function(tree_edge) {
-    .Call('_treestats_stairs_cpp', PACKAGE = 'treestats', tree_edge)
+stairs_cpp <- function(tree_edge, normalization) {
+    .Call('_treestats_stairs_cpp', PACKAGE = 'treestats', tree_edge, normalization)
 }
 
-stairs_ltable_cpp <- function(ltable_R) {
-    .Call('_treestats_stairs_ltable_cpp', PACKAGE = 'treestats', ltable_R)
+stairs_ltable_cpp <- function(ltable_R, normalization) {
+    .Call('_treestats_stairs_ltable_cpp', PACKAGE = 'treestats', ltable_R, normalization)
 }
 
-stairs2_cpp <- function(tree_edge) {
-    .Call('_treestats_stairs2_cpp', PACKAGE = 'treestats', tree_edge)
+stairs2_cpp <- function(tree_edge, normalization) {
+    .Call('_treestats_stairs2_cpp', PACKAGE = 'treestats', tree_edge, normalization)
 }
 
-stairs2_ltable_cpp <- function(ltable_R) {
-    .Call('_treestats_stairs2_ltable_cpp', PACKAGE = 'treestats', ltable_R)
+stairs2_ltable_cpp <- function(ltable_R, normalization) {
+    .Call('_treestats_stairs2_ltable_cpp', PACKAGE = 'treestats', ltable_R, normalization)
 }
 
 calc_rogers_cpp <- function(parent_list) {
@@ -143,14 +143,6 @@ calc_rogers_cpp <- function(parent_list) {
 
 calc_rogers_ltable_cpp <- function(l_from_R) {
     .Call('_treestats_calc_rogers_ltable_cpp', PACKAGE = 'treestats', l_from_R)
-}
-
-calc_j_one_cpp <- function(parent_list) {
-    .Call('_treestats_calc_j_one_cpp', PACKAGE = 'treestats', parent_list)
-}
-
-calc_j_one_ltable_cpp <- function(l_from_R) {
-    .Call('_treestats_calc_j_one_ltable_cpp', PACKAGE = 'treestats', l_from_R)
 }
 
 calc_Ibased_cpp <- function(parent_list) {
@@ -191,6 +183,10 @@ calc_double_cherries_ltable_cpp <- function(l_from_R) {
 
 calc_four_prong_ltable_cpp <- function(l_from_R) {
     .Call('_treestats_calc_four_prong_ltable_cpp', PACKAGE = 'treestats', l_from_R)
+}
+
+calc_j_one_ltable_cpp <- function(l_from_R) {
+    .Call('_treestats_calc_j_one_ltable_cpp', PACKAGE = 'treestats', l_from_R)
 }
 
 check_is_binary_rcpp <- function(parent_list) {
@@ -269,6 +265,14 @@ calc_root_imbalance_cpp <- function(parent_list) {
     .Call('_treestats_calc_root_imbalance_cpp', PACKAGE = 'treestats', parent_list)
 }
 
+calc_j_one_cpp <- function(parent_list) {
+    .Call('_treestats_calc_j_one_cpp', PACKAGE = 'treestats', parent_list)
+}
+
+calc_colless_like_cpp <- function(parent_list, f, dissim) {
+    .Call('_treestats_calc_colless_like_cpp', PACKAGE = 'treestats', parent_list, f, dissim)
+}
+
 avgLadder_cpp <- function(tree_edge) {
     .Call('_treestats_avgLadder_cpp', PACKAGE = 'treestats', tree_edge)
 }
@@ -289,12 +293,24 @@ outer_cpp <- function(xx, x, sd) {
     .Call('_treestats_outer_cpp', PACKAGE = 'treestats', xx, x, sd)
 }
 
+kde_grid_cpp <- function(from, to, n_grid, x, sd) {
+    .Call('_treestats_kde_grid_cpp', PACKAGE = 'treestats', from, to, n_grid, x, sd)
+}
+
+get_eigen_values_tree_cpp <- function(phy, num_threads = 1L) {
+    .Call('_treestats_get_eigen_values_tree_cpp', PACKAGE = 'treestats', phy, num_threads)
+}
+
 calc_mpd_cpp <- function(edge, el) {
     .Call('_treestats_calc_mpd_cpp', PACKAGE = 'treestats', edge, el)
 }
 
 calc_var_mpd_cpp <- function(phy) {
     .Call('_treestats_calc_var_mpd_cpp', PACKAGE = 'treestats', phy)
+}
+
+calc_mntd_general_cpp <- function(phy) {
+    .Call('_treestats_calc_mntd_general_cpp', PACKAGE = 'treestats', phy)
 }
 
 calc_mntd_cpp <- function(phy) {
@@ -349,10 +365,6 @@ Ax_tree <- function(edge, lengths, x, nNodes) {
     .Call('_treestats_Ax_tree', PACKAGE = 'treestats', edge, lengths, x, nNodes)
 }
 
-Lx_tree_weighted <- function(edge, w, x, nNodes) {
-    .Call('_treestats_Lx_tree_weighted', PACKAGE = 'treestats', edge, w, x, nNodes)
-}
-
 calc_sackin_cpp <- function(tree_edge, normalization) {
     .Call('_treestats_calc_sackin_cpp', PACKAGE = 'treestats', tree_edge, normalization)
 }
@@ -369,12 +381,12 @@ calc_tot_coph_ltable_cpp <- function(ltab) {
     .Call('_treestats_calc_tot_coph_ltable_cpp', PACKAGE = 'treestats', ltab)
 }
 
-calc_blum_cpp <- function(tree_edge, normalize) {
-    .Call('_treestats_calc_blum_cpp', PACKAGE = 'treestats', tree_edge, normalize)
+calc_blum_cpp <- function(tree_edge, normalize, log_base) {
+    .Call('_treestats_calc_blum_cpp', PACKAGE = 'treestats', tree_edge, normalize, log_base)
 }
 
-calc_blum_ltable_cpp <- function(ltab_in, normalize) {
-    .Call('_treestats_calc_blum_ltable_cpp', PACKAGE = 'treestats', ltab_in, normalize)
+calc_blum_ltable_cpp <- function(ltab_in, normalize, log_base) {
+    .Call('_treestats_calc_blum_ltable_cpp', PACKAGE = 'treestats', ltab_in, normalize, log_base)
 }
 
 cherries_cpp <- function(tree_edge) {
@@ -395,5 +407,29 @@ cherries_ltable_cpp <- function(ltable_R) {
 
 pitchforks_cpp <- function(tree_edge) {
     .Call('_treestats_pitchforks_cpp', PACKAGE = 'treestats', tree_edge)
+}
+
+calc_max_clade_basis_cpp <- function(tree_edge, normalization) {
+    .Call('_treestats_calc_max_clade_basis_cpp', PACKAGE = 'treestats', tree_edge, normalization)
+}
+
+calc_max_clade_basis_ltable_cpp <- function(ltab_in, normalize) {
+    .Call('_treestats_calc_max_clade_basis_ltable_cpp', PACKAGE = 'treestats', ltab_in, normalize)
+}
+
+calc_c_k_dist_cpp <- function(tree_edge) {
+    .Call('_treestats_calc_c_k_dist_cpp', PACKAGE = 'treestats', tree_edge)
+}
+
+weighl1_dist_cpp <- function(tree_edge) {
+    .Call('_treestats_weighl1_dist_cpp', PACKAGE = 'treestats', tree_edge)
+}
+
+minmax_adj_cpp <- function(phy) {
+    .Call('_treestats_minmax_adj_cpp', PACKAGE = 'treestats', phy)
+}
+
+minmax_laplace_cpp <- function(phy) {
+    .Call('_treestats_minmax_laplace_cpp', PACKAGE = 'treestats', phy)
 }
 

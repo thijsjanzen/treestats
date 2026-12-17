@@ -33,7 +33,7 @@ create_fully_unbalanced_tree <- function(phy) {
     ltab <- rbind(ltab, to_add)
   }
 
-  return(treestats::l_to_phylo(ltab))
+  return(treestats::l_to_phylo(ltab, drop_extinct = FALSE))
 }
 
 
@@ -98,5 +98,5 @@ create_fully_balanced_tree <- function(phy) {
     brts <- brts[-c(1:num_to_do)]
 
   }
-  return(treestats::l_to_phylo(ltab))
+  return(treestats::l_to_phylo(ltab, drop_extinct = FALSE))
 }

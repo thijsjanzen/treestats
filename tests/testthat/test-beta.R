@@ -28,12 +28,10 @@ test_that("usage", {
 
     # test methods
     comp_methods <- function(sim_tree) {
-      beta1 <- treestats::beta_statistic(sim_tree, algorithm = "COBYLA")
-      beta2 <- treestats::beta_statistic(sim_tree, algorithm = "subplex")
+      beta1 <- treestats::beta_statistic(sim_tree, algorithm = "subplex")
       beta3 <- treestats::beta_statistic(sim_tree, algorithm = "simplex")
       beta4 <- apTreeshape::maxlik.betasplit(sim_tree)$max_lik
       testthat::expect_equal(beta1, beta4, tolerance = 0.1)
-      testthat::expect_equal(beta1, beta2, tolerance = 0.1)
       testthat::expect_equal(beta1, beta3, tolerance = 0.1)
 
       ltab <- treestats::phylo_to_l(sim_tree)
@@ -54,15 +52,11 @@ test_that("usage", {
 
 test_that("polytomies", {
   if (requireNamespace("apTreeshape")) {
-
     local_func <- function(phy) {
-      res <- apTreeshape::avgLeafDepI(phy)
+      res <- apTreeshape::maxlik.betasplit(phy)
       return(res$max_lik)
     }
-
-    testthat::expect_warning(
-      test_polytomies(treestats::beta, local_func)
-    )
+    test_polytomies(treestats::beta_statistic, local_func)
   }
 })
 
@@ -71,8 +65,11 @@ test_that("polytomies", {
 test_that("abuse", {
   focal_tree <- ape::rphylo(n = 10, birth = 1, death = 0)
 
-  testthat::expect_output(
+  testthat::expect_error(
     treestats::beta_statistic(phy = focal_tree, algorithm = "none"),
+    "no algorithm chosen")
+  testthat::expect_error(
+    treestats::beta_statistic(phy = focal_tree, algorithm = "COBYLA"),
     "no algorithm chosen")
 
   focal_tree <- ape::rphylo(n = 2, birth = 1, death = 0)
@@ -80,16 +77,21 @@ test_that("abuse", {
   testthat::expect_warning(
     treestats::beta_statistic(phy = focal_tree, algorithm = "none"),
     "Trees with only two tips have undefined beta")
+
+  test_abuse(treestats::beta_statistic)
 })
 
-test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::beta_statistic(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::beta_statistic(list()),
-    "input object has to be phylo or ltable"
-  )
+test_that("ltable with extinct lineages: same as the phylo", {
+  # both inputs give the same splits and likelihood; results differ only by
+  # optimizer stopping points
+  set.seed(8)
+  for (i in 1:5) {
+    phy <- ape::rphylo(n = 100, birth = 1, death = 0.4, fossils = TRUE)
+    ltab <- treestats::phylo_to_l(phy)
+    for (alg in c("subplex", "simplex")) {
+      a1 <- treestats::beta_statistic(ltab, algorithm = alg)
+      a2 <- treestats::beta_statistic(phy, algorithm = alg)
+      testthat::expect_lt(abs(a1 - a2), 0.01)
+    }
+  }
 })

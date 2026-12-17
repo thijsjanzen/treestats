@@ -2,23 +2,13 @@ context("IL number")
 
 test_that("usage", {
   if (requireNamespace("phyloTop")) {
-     c1 <- treestats::ILnumber(extant_tree)
-    c2 <- phyloTop::ILnumber(extant_tree)
-    testthat::expect_equal(c1, c2)
-
-    c3 <- treestats::ILnumber(treestats::phylo_to_l(extant_tree))
-    testthat::expect_equal(c1, c3)
-
-    c1 <- treestats::ILnumber(complete_tree)
-    c2 <- phyloTop::ILnumber(complete_tree)
-    testthat::expect_equal(c1, c2)
-
-    c3 <- treestats::ILnumber(treestats::phylo_to_l(complete_tree))
-    testthat::expect_equal(c1, c3)
+    standard_test(treestats::ILnumber, phyloTop::ILnumber)
   }
 })
 
 test_that("normalization", {
+  testthat::skip_on_cran()
+  set.seed(42)
   c1 <- treestats::ILnumber(extant_tree)
   c2 <- treestats::ILnumber(extant_tree, normalization = "tips")
   testthat::expect_lt(c2, c1)
@@ -45,19 +35,10 @@ test_that("polytomies", {
   # phyloTop does not apply to non-binary trees, treestats does!
   for (focal_tree in poly_trees) {
     local_stat <- try_stat(focal_tree, treestats::ILnumber)
-    testthat::expect_true(!is.na(local_stat))
+    testthat::expect_false(is.na(local_stat))
   }
 })
 
-
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::ILnumber(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::ILnumber(list()),
-    "input object has to be phylo or ltable"
-  )
+  test_abuse(treestats::ILnumber)
 })

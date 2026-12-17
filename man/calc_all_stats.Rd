@@ -34,8 +34,10 @@ single tree, being:
   \item nLTT with empty tree
   \item phylogenetic diversity
   \item avgLadder index
+  \item max ladder
   \item cherries
   \item double cherries
+  \item four prong
   \item ILnumber
   \item pitchforks
   \item stairs
@@ -80,6 +82,7 @@ single tree, being:
   \item minimum eigenvalue of the adjacency matrix
   \item maximum eigenvalue of the adjacency matrix
   \item mean of the sum of inverse branch lengths
+  \item weighted l1 distance
 }
 
 For the Laplacian spectrum properties, four properties of the eigenvalue

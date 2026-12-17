@@ -20,10 +20,11 @@
 #include <utility>
 #include <string>
 #include <vector>
+#include <numeric>
+#include <exception>
+#include <stdexcept>
 #include <RcppArmadillo.h>
 
-
-using ltable = std::vector< std::array<double, 4>>;
 
 class betastat {
  public:
@@ -33,12 +34,6 @@ class betastat {
   }
 
   explicit betastat(const ltable& lt_in) : lt_(lt_in) {
-    for (auto i : lt_) {
-      brts_.push_back(i[0]);
-    }
-    std::sort(brts_.begin(), brts_.end());
-    brts_.erase(std::unique(brts_.begin(), brts_.end()),
-                 brts_.end());
     update_lr_matrix_ltable();
   }
 
@@ -51,7 +46,8 @@ class betastat {
       assert(index < sn.size() );
       ll[i] = calc_log_prob(i, sn[ index ], beta);
     }
-    double sumll = std::accumulate(ll.begin(), ll.end(), 0.f);
+    // 0.0, not 0.f: sum in double
+    double sumll = std::accumulate(ll.begin(), ll.end(), 0.0);
     return sumll;
   }
 
@@ -64,7 +60,6 @@ class betastat {
   std::vector< int > tiplist;
 
   const ltable lt_;
-  std::vector<double> brts_;
 
   int get_num_tips(const int& label,
                    const int& root_label) {
@@ -99,7 +94,7 @@ class betastat {
         }
       }
     } else {
-      throw "can't find matches";
+      throw std::runtime_error("can't find matches");
     }
 
     int s = 0;
@@ -163,8 +158,9 @@ class betastat {
     xn[2] = 1.0;
     xn[3] = 0.5;
 
-    sn[2] = expf(calc_i_n_b_l(1, 2, b));
-    sn[3] = expf(calc_i_n_b_l(1, 3, b)) + expf(calc_i_n_b_l(2, 3, b));
+    // exp, not expf: single precision here makes the likelihood jagged
+    sn[2] = std::exp(calc_i_n_b_l(1, 2, b));
+    sn[3] = std::exp(calc_i_n_b_l(1, 3, b)) + std::exp(calc_i_n_b_l(2, 3, b));
 
     if (max_n_ >= 3) {
       for (int n = 3; n < max_n_; ++n) {
@@ -185,95 +181,107 @@ class betastat {
            lgamma(l + 1) - lgamma(r + 1) - log(sn);
   }
 
-  int find_species_in_ltable(int sp) {
-    for (int i = 0; i < static_cast<int>(lt_.size()); ++i) {
-      if (lt_[i][2] == sp) {
-        return i;
-      }
-    }
-    throw "can't find species in ltable\n";
-    return -1;
-  }
-
-  std::vector<double> find_daughters(int sp,
-                                     double bt) {
-    std::vector< double > output;
-    for (auto i : lt_) {
-      if (i[0] < bt && i[1] == sp) {
-        output.push_back(i[2]);
-      }
-    }
-    return(output);
-  }
-
-  int get_total_num_lin(int sp,
-                           double bt) {
-    int index = find_species_in_ltable(sp);
-    int total_tips = 0;
-    if (index >= 0) {
-      if (lt_[index][3] == -1) {
-        total_tips = 1;
-      }
-    }
-
-    // now, we have to find daughters branching off
-    std::vector< double > daughters = find_daughters(sp, bt);
-    if (!daughters.empty())  {
-      for (auto d : daughters) {
-        total_tips += get_total_num_lin(static_cast<int>(d), bt);
-      }
-    }
-    return(total_tips);
-  }
-
-  std::vector< size_t > get_indices(double bt) {
-    std::vector< size_t > indices;
-    for (size_t i = 0; i < lt_.size(); ++i) {
-      if (lt_[i][0] == bt) {
-        indices.push_back(i);
-      }
-    }
-    return indices;
-  }
-
   /// ltable member functions
+  // For each unique branching time (youngest first), the numbers of tips
+  // (extant and extinct) on both sides of the split, counting only daughters
+  // born strictly later. One backward pass in O(n log n): count[r] holds the
+  // tips of the lineage in row r plus all its daughters processed so far.
+  // Rows sharing a branching time are handled as one group, as before: two
+  // rows form a pair (e.g. the crown), one row splits from its parent, and
+  // groups of other sizes get {0, 0}.
   void update_lr_matrix_ltable() {
     max_n_ = 0;
-    for (auto br : brts_) {
-      std::array<int, 2> lr = {0, 0};
-      std::vector< size_t > indices = get_indices(br);
-      if (indices.size() == 2) {
-        lr[0] = get_total_num_lin(lt_[indices[0]][2], br);
-        lr[1] = get_total_num_lin(lt_[indices[1]][2], br);
-      }
-      if (indices.size() == 1) {
-        lr[0] = get_total_num_lin(lt_[indices[0]][2], br);
-        lr[1] = get_total_num_lin(lt_[indices[0]][1], br);
-      }
+    const size_t n = lt_.size();
+    auto row_of = [](double id) {
+      return static_cast<size_t>(std::abs(static_cast<int16_t>(id))) - 1;
+    };
 
-      if (lr[0] > lr[1]) {
-        std::swap(lr[0], lr[1]);
+    // every row is one lineage ending in a tip, extant or extinct, as in
+    // the phylo version, where extinct tips are ordinary tips
+    std::vector< int > count(n, 1);
+
+    // row indices sorted by branching time, youngest first (stable, so rows
+    // with equal times keep their original order)
+    std::vector< size_t > order(n);
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&](size_t x, size_t y) {
+      return lt_[x][0] < lt_[y][0];
+    });
+
+    size_t g = 0;
+    while (g < n) {
+      size_t g_end = g;
+      while (g_end < n && lt_[order[g_end]][0] == lt_[order[g]][0]) ++g_end;
+      const size_t group_size = g_end - g;
+
+      std::array<int, 2> lr = {0, 0};
+      if (group_size == 2) {
+        lr[0] = count[row_of(lt_[order[g]][2])];
+        lr[1] = count[row_of(lt_[order[g + 1]][2])];
+      } else if (group_size == 1) {
+        lr[0] = count[row_of(lt_[order[g]][2])];
+        lr[1] = count[row_of(lt_[order[g]][1])];
       }
-      int total_num_lin = lr[0] + lr[1];
+      if (lr[0] > lr[1]) std::swap(lr[0], lr[1]);
+      const int total_num_lin = lr[0] + lr[1];
       if (total_num_lin > max_n_) max_n_ = total_num_lin;
       n_.push_back(total_num_lin);
       lr_.push_back(lr);
+
+      // only now add this group's lineages to their parents, so that splits
+      // at the same time do not count each other
+      for (size_t k = g; k < g_end; ++k) {
+        const size_t r = order[k];
+        if (lt_[r][1] != 0) count[row_of(lt_[r][1])] += count[r];
+      }
+      g = g_end;
     }
-
-    return;
   }
 };
 
+// Lower limit of beta. The likelihood is NaN at exactly -2 (lgamma(0)), but
+// has a finite limit there, so the optimizer stops just above it.
+constexpr double beta_lower_limit = -2.0 + 1e-6;
+
+// Data passed to the nlopt objective. nlopt is C code, so no exception may
+// propagate through it: the objective stores any exception here, stops the
+// optimizer, and calc_beta() rethrows it once nlopt_optimize() has returned.
 struct nlopt_f_data {
-  explicit nlopt_f_data(const betastat& b_in) : b(b_in) {
-  }
+  explicit nlopt_f_data(const betastat& b_in) : b(b_in) {}
   const betastat b;
+  nlopt_opt opt = nullptr;
+  std::exception_ptr error;
 };
 
-double objective(unsigned int n, const double* x, double*, void* func_data) {
+inline double objective(unsigned int n, const double* x, double*,
+                        void* func_data) {
   auto psd = reinterpret_cast<nlopt_f_data*>(func_data);
-  return(-psd->b.calc_likelihood(x[0]));
+  try {
+    const double ll = psd->b.calc_likelihood(x[0]);
+    // e.g. at beta = -2 exactly, lgamma(0) makes the likelihood NaN; a NaN
+    // breaks the simplex comparisons, so report it as a very poor value
+    return std::isfinite(ll) ? -ll : HUGE_VAL;
+  } catch (...) {
+    psd->error = std::current_exception();
+    nlopt_force_stop(psd->opt);
+    return HUGE_VAL;
+  }
 }
+
+// Owns an nlopt_opt and destroys it on every exit path, including a throw.
+class nlopt_handle {
+ public:
+  explicit nlopt_handle(nlopt_algorithm algo) : opt_(nlopt_create(algo, 1)) {
+    if (!opt_) throw std::runtime_error("could not create nlopt optimizer");
+  }
+  ~nlopt_handle() { nlopt_destroy(opt_); }
+  nlopt_handle(const nlopt_handle&) = delete;
+  nlopt_handle& operator=(const nlopt_handle&) = delete;
+  nlopt_opt get() const { return opt_; }
+
+ private:
+  nlopt_opt opt_;
+};
 
 template< class T>
 double calc_beta(const T& edge,
@@ -282,54 +290,42 @@ double calc_beta(const T& edge,
                  std::string algorithm,
                  double abs_tol,
                  double rel_tol) {
-  betastat beta_calc(edge);
-  // now we do optimization
+  nlopt_algorithm algo;
+  const double init_val = -1.9;
+  if (algorithm == "subplex") {
+    algo = NLOPT_LN_SBPLX;
+  } else if (algorithm == "simplex") {
+    algo = NLOPT_LN_NELDERMEAD;
+  } else {
+    throw std::invalid_argument("no algorithm chosen");
+  }
 
+  betastat beta_calc(edge);
   nlopt_f_data optim_data(beta_calc);
 
-  nlopt_opt opt;
-  bool algo_set = false;
-  double init_val = -1.9;
+  nlopt_handle opt(algo);
+  optim_data.opt = opt.get();
 
-  if (algorithm == "subplex") {
-    opt = nlopt_create(NLOPT_LN_SBPLX, static_cast<unsigned int>(1));
-    algo_set = true;
-  }
-  if (algorithm == "simplex") {
-    opt = nlopt_create(NLOPT_LN_NELDERMEAD, static_cast<unsigned int>(1));
-    algo_set = true;
-  }
-  if (algorithm == "COBYLA") {
-    opt = nlopt_create(NLOPT_LN_COBYLA, static_cast<unsigned int>(1));
-    algo_set = true;
-    init_val = 0.01;
-  }
-
-  if (!algo_set) {
-     throw "no algorithm chosen";
-  }
-
-  double llim[1] = {static_cast<double>(lower_lim)};
-  double ulim[1] = {static_cast<double>(upper_lim)};
-
-  nlopt_set_lower_bounds(opt, llim);
-  nlopt_set_upper_bounds(opt, ulim);
-
-  nlopt_set_min_objective(opt, objective, &optim_data);
-
-  nlopt_set_xtol_rel(opt, rel_tol);
-  nlopt_set_ftol_abs(opt, abs_tol);
+  double llim[1] = {lower_lim};
+  double ulim[1] = {upper_lim};
+  nlopt_set_lower_bounds(opt.get(), llim);
+  nlopt_set_upper_bounds(opt.get(), ulim);
+  nlopt_set_min_objective(opt.get(), objective, &optim_data);
+  nlopt_set_xtol_rel(opt.get(), rel_tol);
+  nlopt_set_ftol_abs(opt.get(), abs_tol);
 
   std::vector<double> x = {init_val};
   double minf;
+  auto nloptresult = nlopt_optimize(opt.get(), x.data(), &minf);
 
-  auto nloptresult = nlopt_optimize(opt, &(x[0]), &minf);
+  // an exception thrown inside the objective: rethrow it now that we are
+  // back in C++ (opt is destroyed by nlopt_handle during unwinding)
+  if (optim_data.error) std::rethrow_exception(optim_data.error);
 
   if (nloptresult < 0) {
-    Rcpp::Rcout << "failure to optimize!\n";
+    Rcpp::warning("beta: optimization failed (nlopt code %d)",
+                  static_cast<int>(nloptresult));
   }
-
-  nlopt_destroy(opt);
 
   return x[0];  // beta
 }

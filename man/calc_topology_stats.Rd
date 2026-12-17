@@ -26,7 +26,6 @@ available in this package for a single tree, being:
   \item{b1}
   \item{b2}
   \item{beta}
-  \item{blum}
   \item{cherries}
   \item{colless}
   \item{colless_corr}
@@ -40,6 +39,7 @@ available in this package for a single tree, being:
   \item{il_number}
   \item{imbalance_steps}
   \item{j_one}
+  \item{max_clade_basis}
   \item{max_betweenness}
   \item{max_closeness}
   \item{max_del_width}
@@ -52,6 +52,7 @@ available in this package for a single tree, being:
   \item{root_imbalance}
   \item{rquartet}
   \item{sackin}
+  \item{sshape}
   \item{stairs}
   \item{stairs2}
   \item{symmetry_nodes}

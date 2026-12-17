@@ -2,22 +2,7 @@ context("b1")
 
 test_that("usage", {
   if (requireNamespace("treebalance")) {
-    a1 <- treestats::b1(extant_tree)
-    a2 <- treebalance::B1I(extant_tree)
-    testthat::expect_equal(a1, a2)
-
-    ltab <- treestats::phylo_to_l(extant_tree)
-    testthat::expect_equal(treestats::b1(extant_tree),
-                           treestats::b1(ltab))
-
-    # with extinct species:
-    a1 <- treestats::b1(complete_tree)
-    a2 <- treebalance::B1I(complete_tree)
-    testthat::expect_equal(a1, a2)
-
-    ltab <- treestats::phylo_to_l(complete_tree)
-    testthat::expect_equal(treestats::b1(complete_tree),
-                           treestats::b1(ltab))
+    standard_test(treestats::b1, treebalance::B1I)
   }
 })
 
@@ -29,6 +14,8 @@ test_that("polytomies", {
 
 
 test_that("normalisation", {
+  testthat::skip_on_cran()
+  set.seed(42)
   c1 <- treestats::b1(extant_tree)
   c2 <- treestats::b1(extant_tree, normalization = "tips")
   testthat::expect_lt(c2, c1)
@@ -51,14 +38,6 @@ test_that("normalisation", {
   testthat::expect_lt(a2, 0.5)
 })
 
-test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::b1(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::b1(list()),
-    "input object has to be phylo or ltable"
-  )
+test_that("abuse", {
+  test_abuse(treestats::b1)
 })

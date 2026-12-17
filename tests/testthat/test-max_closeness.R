@@ -1,83 +1,42 @@
 context("max_closeness")
 
 test_that("usage", {
-  a1_1 <- treestats::max_closeness(extant_tree, weight = TRUE)
-  a1_2 <- treestats::max_closeness(extant_tree, weight = FALSE)
-  # because treeCentrality is not available on CRAN, we precompute reference
-  # values:
-
-  a2_1 <- 0.001400582  # max(treeCentrality::computeCloseness(focal_tree,
-                       #                                      weight = TRUE))
-  a2_2 <- 0.0007843137 # max(treeCentrality::computeCloseness(focal_tree,
-                       #                                      weight = FALSE))
-
-  testthat::expect_equal(a1_1, a2_1, tolerance = 0.01)
-  testthat::expect_equal(a1_2, a2_2)
-
-  ltab <- treestats::phylo_to_l(extant_tree)
-  testthat::expect_equal(treestats::max_closeness(extant_tree, weight = TRUE),
-                         treestats::max_closeness(ltab, weight = TRUE))
-
-  a1_1 <- treestats::max_closeness(complete_tree, weight = TRUE)
-  a1_2 <- treestats::max_closeness(complete_tree, weight = FALSE)
-  # because treeCentrality is not available on CRAN, we precompute reference
-  # values:
-
-  a2_1 <- 0.001018909  # max(treeCentrality::computeCloseness(focal_tree,
-  #                                      weight = TRUE))
-  a2_2 <- 0.0006035003 # max(treeCentrality::computeCloseness(focal_tree,
-  #                                      weight = FALSE))
-
-
-  testthat::expect_equal(a1_1, a2_1, tolerance = 0.01)
-  testthat::expect_equal(a1_2, a2_2)
-
-  ltab <- treestats::phylo_to_l(complete_tree)
-  testthat::expect_equal(treestats::max_closeness(complete_tree, weight = TRUE),
-                         treestats::max_closeness(ltab,       weight = TRUE))
-
-  if (requireNamespace("igraph")) {
-   df <- as.data.frame(cbind(extant_tree$edge,
-                             weight = extant_tree$edge.length))
-    g <- igraph::graph_from_data_frame(df, directed = FALSE)
-
-    ref <- igraph::closeness(g)
-
-    a1 <- treestats::max_closeness(extant_tree)
-
-    testthat::expect_equal(a1, max(ref), tolerance = 0.01)
-
-    ltab <- treestats::phylo_to_l(extant_tree)
-    a1_2 <- treestats::max_closeness(ltab)
-    testthat::expect_equal(a1_2, max(ref), tolerance = 0.01)
-  }
-})
-
-
-test_that("polytomies", {
+  test_func <- NULL
   if (requireNamespace("igraph")) {
 
-    test_func <- function(phy) {
+    test_func <- function(phy, use_weights = FALSE) {
       df <- as.data.frame(cbind(phy$edge,
                                 weight = phy$edge.length))
       g <- igraph::graph_from_data_frame(df, directed = FALSE)
-      ref_closeness <- igraph::closeness(g)
+
+      w <- NA
+      if (use_weights) w <- phy$edge.length
+      ref_closeness <- igraph::closeness(g, weights = w)
       return(max(ref_closeness))
     }
-
-
-    test_polytomies(treestats::max_closeness, test_func)
   } else if (requireNamespace("ape")) {
-    test_func <- function(phy) {
-      vv <-  ape::dist.nodes(phy)
+    test_func <- function(phy, use_weights = TRUE) {
+      phy2 <- phy
+      if (!use_weights) phy2$edge.length <- rep(1, length(phy2$edge.length))
+      vv <-  ape::dist.nodes(phy2)
       farness <- rowSums(vv)
       closeness <- 1 / farness
       return(max(closeness))
     }
-    test_polytomies(treestats::max_closeness, test_func)
+  }
+
+  if (!is.null(test_func)) {
+    treestats_func <- function(phy) treestats::max_closeness(phy, TRUE)
+    ref_func <- function(phy) test_func(phy, TRUE)
+    standard_test(treestats_func, ref_func)
+    test_polytomies(treestats_func, ref_func)
+
+    treestats_func <- function(phy) treestats::max_closeness(phy, FALSE)
+    ref_func <- function(phy) test_func(phy, FALSE)
+    standard_test(treestats_func, ref_func)
+    test_polytomies(treestats_func, ref_func)
   }
 })
-
 
 test_that("normalization", {
   set.seed(42)
@@ -105,13 +64,5 @@ test_that("normalization", {
 })
 
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::max_closeness(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::max_closeness(list()),
-    "input object has to be phylo or ltable"
-  )
+  test_abuse(treestats::max_closeness)
 })

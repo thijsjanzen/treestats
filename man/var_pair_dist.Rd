@@ -16,6 +16,10 @@ Variance in pairwise distance
 After calculating all pairwise distances between all tips,
 this function takes the variance across these values.
 }
+\details{
+The population variance (divided by the number of tip pairs,
+n(n - 1)/2) is returned, not the sample variance returned by stats::var().
+}
 \references{
 Webb, C., D. Ackerly, M. McPeek, and M. Donoghue. 2002.
 Phylogenies and community ecology. Annual Review of Ecology and

@@ -33,20 +33,12 @@ test_that("polytomies", {
   for (focal_tree in poly_trees) {
     if (ape::is.ultrametric(focal_tree)) {
       res <- treestats::gamma_statistic(focal_tree)
-      testthat::expect_true(!is.na(res))
+      testthat::expect_false(is.na(res))
     }
   }
 })
 
 
 test_that("wrong_object", {
-  testthat::expect_error(
-    treestats::gamma_statistic(10),
-    "input object has to be phylo or ltable"
-  )
-
-  testthat::expect_error(
-    treestats::gamma_statistic(list()),
-    "input object has to be phylo or ltable"
-  )
+  test_abuse(treestats::gamma_statistic)
 })

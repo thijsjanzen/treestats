@@ -1,7 +1,7 @@
 Package: treestats
 Type: Package
 Title: Phylogenetic Tree Statistics
-Version: 1.71.13
+Version: 1.75.16
 Authors@R: c(person(given = "Thijs",
         family = "Janzen",
         email = "thijsjanzen@gmail.com",
@@ -29,7 +29,7 @@ LinkingTo:
 Imports:
     ape,
     nloptr,
-    treebalance,
+    treebalance (>= 1.2.2),
     DDD,
     RSpectra
 Suggests:
@@ -48,16 +48,16 @@ Suggests:
     lintr,
     rmarkdown,
     knitr,
-    igraph,
+    igraph (>= 2.0.0),
     Matrix,
     pheatmap,
     ggdendro,
     dendextend,
-    Matrix,
     TreeSim,
-    nlme
+    nlme,
+    TreeTools
 BugReports: https://github.com/thijsjanzen/treestats/issues
 URL: https://thijsjanzen.github.io/treestats/
 VignetteBuilder: knitr
 SystemRequirements: C++17
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0

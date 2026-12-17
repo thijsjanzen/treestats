@@ -14,6 +14,7 @@
 
 #include <vector>
 #include <array>
+#include <string>
 #include <RcppArmadillo.h>
 
 #include "util.h"        // NOLINT [build/include_subdir]
@@ -148,3 +149,26 @@ double calc_root_imbalance_cpp(const std::vector<int>& parent_list) {
   auto tree = depth::create_depth_tree(parent_list,  depth::used_for::sackin);
   return tree->root_imbalance();
 }
+
+
+
+// [[Rcpp::export]]
+double calc_j_one_cpp(const std::vector<int>& parent_list) {
+  auto tree = depth::create_depth_tree(parent_list, depth::used_for::sackin);
+  return tree->calc_j_one();
+}
+
+
+
+// [[Rcpp::export]]
+double calc_colless_like_cpp(const std::vector<int>& parent_list,
+                             std::string f,
+                             std::string dissim) {
+  auto tree = depth::create_depth_tree(parent_list, depth::used_for::sackin);
+  return tree->colless_like(f, dissim);
+}
+
+
+
+
+
