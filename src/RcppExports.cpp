@@ -869,13 +869,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // get_eigen_values_tree_cpp
-std::vector<double> get_eigen_values_tree_cpp(const Rcpp::List& phy);
-RcppExport SEXP _treestats_get_eigen_values_tree_cpp(SEXP phySEXP) {
+std::vector<double> get_eigen_values_tree_cpp(const Rcpp::List& phy, int num_threads);
+RcppExport SEXP _treestats_get_eigen_values_tree_cpp(SEXP phySEXP, SEXP num_threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const Rcpp::List& >::type phy(phySEXP);
-    rcpp_result_gen = Rcpp::wrap(get_eigen_values_tree_cpp(phy));
+    Rcpp::traits::input_parameter< int >::type num_threads(num_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(get_eigen_values_tree_cpp(phy, num_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1268,7 +1269,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_treestats_prep_adj_mat", (DL_FUNC) &_treestats_prep_adj_mat, 3},
     {"_treestats_outer_cpp", (DL_FUNC) &_treestats_outer_cpp, 3},
     {"_treestats_kde_grid_cpp", (DL_FUNC) &_treestats_kde_grid_cpp, 5},
-    {"_treestats_get_eigen_values_tree_cpp", (DL_FUNC) &_treestats_get_eigen_values_tree_cpp, 1},
+    {"_treestats_get_eigen_values_tree_cpp", (DL_FUNC) &_treestats_get_eigen_values_tree_cpp, 2},
     {"_treestats_calc_mpd_cpp", (DL_FUNC) &_treestats_calc_mpd_cpp, 2},
     {"_treestats_calc_var_mpd_cpp", (DL_FUNC) &_treestats_calc_var_mpd_cpp, 1},
     {"_treestats_calc_mntd_general_cpp", (DL_FUNC) &_treestats_calc_mntd_general_cpp, 1},

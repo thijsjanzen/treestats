@@ -160,8 +160,9 @@ std::vector<double> kde_grid_cpp(double from, double to, int n_grid,
 // Eigenvalues >= 1 of the modified graph Laplacian, without building the
 // dense distance matrix (see mgl_spectrum.h). Requires branch lengths > 0.
 // [[Rcpp::export]]
-std::vector<double> get_eigen_values_tree_cpp(const Rcpp::List& phy) {
+std::vector<double> get_eigen_values_tree_cpp(const Rcpp::List& phy,
+                                              int num_threads = 1) {
   mgl_spectrum spec(phy_to_edge(phy), phy_to_el(phy));
-  return spec.eigenvalues_above(1.0);
+  return spec.eigenvalues_above(1.0, 1e-10, num_threads);
 }
 

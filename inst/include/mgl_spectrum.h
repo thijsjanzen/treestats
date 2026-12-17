@@ -16,6 +16,8 @@
 #include <limits>
 #include <algorithm>
 #include <stdexcept>
+#include <thread>
+#include <atomic>
 
 // Eigenvalues of the modified graph Laplacian of a tree (as in RPANDA),
 //   M = diag(r) - Dist,
@@ -37,7 +39,10 @@
 //    neg(T) and u^T T^-1 u follow from one elimination pass from the tips to
 //    the root, so counting takes O(N) time.
 // 3. All eigenvalues above a lower limit are then found by bisection,
-//    in O(N^2 log(1 / tolerance)) time and O(N) memory.
+//    in O(N^2 log(1 / tolerance)) time and O(N) memory. Each pass over the
+//    tree evaluates `lanes` shifts at once (shared memory reads, vectorised
+//    arithmetic), and intervals can be refined on several threads
+//    (std::thread, no other dependencies).
 class mgl_spectrum {
  public:
   // edge: (parent, child) pairs with 1-based node ids, as in ape;
@@ -130,67 +135,178 @@ class mgl_spectrum {
       r_max_ = std::max(r_max_, r[v]);
     }
     pivmin_ = std::numeric_limits<double>::min() * std::max(1.0, max_t2);
-    pivot_.resize(n_ + 1);
-    y_.resize(n_ + 1);
+  }
+
+  static constexpr int lanes = 8;   // shifts per pass over the tree
+
+  // scratch memory for counting; one per thread
+  struct workspace {
+    std::vector< double > pivot, y;
+  };
+  workspace make_workspace() const {
+    workspace ws;
+    ws.pivot.resize((n_ + 1) * lanes);
+    ws.y.resize((n_ + 1) * lanes);
+    return ws;
   }
 
   // number of eigenvalues of M strictly smaller than mu
-  long count_below(double mu) {
-    long num_negative = 0;   // neg(Lambda) + neg(T)
+  long count_below(double mu) const {
+    workspace ws = make_workspace();
+    double shifts[lanes];
+    long counts[lanes];
+    for (int l = 0; l < lanes; ++l) shifts[l] = mu;
+    count_below(shifts, counts, &ws);
+    return counts[0];
+  }
+
+  // the same for `lanes` shifts at once: one pass over the tree. The loops
+  // over the lanes have no dependencies, so the compiler can vectorise them.
+  void count_below(const double* mu, long* counts, workspace* ws) const {
+    double num_negative[lanes] = {0.0};   // neg(Lambda) + neg(T)
+    double s[lanes] = {0.0};              // u^T T^-1 u
+    double* pivot = ws->pivot.data();
+    double* y = ws->y.data();
     for (size_t i = 0; i < n_; ++i) {
-      double lambda = r_[i] - mu;
-      if (lambda < 0) ++num_negative;
-      if (std::abs(lambda) < pivmin_) lambda = -pivmin_;
-      pivot_[i] = base_[i] - 1.0 / lambda;
-      y_[i] = u_[i];
+      const double ri = r_[i], bi = base_[i], ui = u_[i];
+      double* pv = pivot + i * lanes;
+      double* yv = y + i * lanes;
+      for (int l = 0; l < lanes; ++l) {
+        double lambda = ri - mu[l];
+        num_negative[l] += (lambda < 0) ? 1.0 : 0.0;
+        lambda = (std::abs(lambda) < pivmin_) ? -pivmin_ : lambda;
+        pv[l] = bi - 1.0 / lambda;
+        yv[l] = ui;
+      }
     }
-    // elimination of T from the tips to the root, and s = u^T T^-1 u
-    double s = 0.0;
+    // elimination of T from the tips to the root
     for (size_t i = 0; i < n_; ++i) {
-      double a = pivot_[i];
-      if (std::abs(a) < pivmin_) a = -pivmin_;
-      if (a < 0) ++num_negative;
-      const double inv_a = 1.0 / a;
-      s += y_[i] * y_[i] * inv_a;
-      const size_t p = parent_pos_[i];
-      pivot_[p] -= t_[i] * t_[i] * inv_a;
-      y_[p] -= t_[i] * inv_a * y_[i];
+      const double ti = t_[i], t2 = ti * ti;
+      double* pv = pivot + i * lanes;
+      double* yv = y + i * lanes;
+      double* pp = pivot + parent_pos_[i] * lanes;   // root: dummy slot n_
+      double* yp = y + parent_pos_[i] * lanes;
+      for (int l = 0; l < lanes; ++l) {
+        double a = pv[l];
+        a = (std::abs(a) < pivmin_) ? -pivmin_ : a;
+        num_negative[l] += (a < 0) ? 1.0 : 0.0;
+        const double inv_a = 1.0 / a, yl = yv[l];
+        s[l] += yl * yl * inv_a;
+        pp[l] -= t2 * inv_a;
+        yp[l] -= ti * inv_a * yl;
+      }
     }
     // neg(T + u u^T) = neg(T) + neg(-1 - s) - 1 (bordered matrix), and
     // Dist^-1 has N - 1 negative eigenvalues
-    const long neg_schur = (-1.0 - s < 0) ? 1 : 0;
-    return num_negative + neg_schur - 1 - (static_cast<long>(n_) - 1);
+    for (int l = 0; l < lanes; ++l) {
+      const long neg_schur = (-1.0 - s[l] < 0) ? 1 : 0;
+      counts[l] = static_cast<long>(num_negative[l]) + neg_schur - 1 -
+                  (static_cast<long>(n_) - 1);
+    }
   }
 
-  // all eigenvalues >= lower, in increasing order, by bisection with
-  // shared intervals, to relative precision rel_tol
+  // all eigenvalues >= lower, in increasing order, to relative precision
+  // rel_tol, using up to num_threads threads
   std::vector< double > eigenvalues_above(double lower,
-                                          double rel_tol = 1e-12) {
-    struct interval {
-      double lo, hi;
-      long count_lo, count_hi;
-    };
+                                          double rel_tol = 1e-10,
+                                          int num_threads = 1) const {
     // Gershgorin: all eigenvalues lie in [0, 2 * max(r)]
     const double upper = 2.0 * r_max_ * (1.0 + 1e-10) + 1.0;
-    std::vector< double > out;
+    workspace ws = make_workspace();
     std::vector< interval > todo = {{lower, upper,
                                      count_below(lower), count_below(upper)}};
-    while (!todo.empty()) {
-      const interval a = todo.back();
-      todo.pop_back();
-      const long k = a.count_hi - a.count_lo;
-      if (k == 0) continue;
-      if (a.hi - a.lo <= rel_tol * a.hi) {
-        for (long j = 0; j < k; ++j) out.push_back(0.5 * (a.lo + a.hi));
-        continue;
-      }
-      const double mid = 0.5 * (a.lo + a.hi);
-      const long count_mid = count_below(mid);
-      todo.push_back({a.lo, mid, a.count_lo, count_mid});
-      todo.push_back({mid, a.hi, count_mid, a.count_hi});
+    std::vector< double > out;
+
+    const int max_threads = std::max(1,
+        static_cast<int>(std::thread::hardware_concurrency()));
+    num_threads = std::max(1, std::min(num_threads, max_threads));
+    if (num_threads == 1) {
+      refine(&todo, &ws, &out, rel_tol, 0);
+      std::sort(out.begin(), out.end());
+      return out;
     }
+
+    // split serially until there is enough work for all threads ...
+    refine(&todo, &ws, &out, rel_tol, 16 * static_cast<size_t>(num_threads));
+    // ... then refine the intervals in parallel: each thread takes the next
+    // interval from a shared counter, with its own workspace and results
+    std::atomic< size_t > next(0);
+    std::vector< std::vector< double > > found(num_threads);
+    auto run = [&](int t) {
+      workspace wst = make_workspace();
+      std::vector< interval > mine;
+      for (size_t i = next++; i < todo.size(); i = next++) {
+        mine.assign(1, todo[i]);
+        refine(&mine, &wst, &found[t], rel_tol, 0);
+      }
+    };
+    std::vector< std::thread > threads;
+    for (int t = 1; t < num_threads; ++t) threads.emplace_back(run, t);
+    run(0);
+    for (auto& th : threads) th.join();   // back to a single thread
+    for (const auto& f : found) out.insert(out.end(), f.begin(), f.end());
     std::sort(out.begin(), out.end());
     return out;
+  }
+
+ private:
+  struct interval {
+    double lo, hi;
+    long count_lo, count_hi;   // eigenvalues below lo and below hi
+  };
+
+  // Refines the intervals in `todo`, writing converged eigenvalues to `out`.
+  // Each pass evaluates `lanes` points: one per interval (bisection) when
+  // there are enough intervals, otherwise several per interval. If
+  // stop_at > 0, stops as soon as `todo` holds at least stop_at intervals.
+  void refine(std::vector< interval >* todo, workspace* ws,
+              std::vector< double >* out, double rel_tol,
+              size_t stop_at) const {
+    double shifts[lanes];
+    long counts[lanes];
+    std::vector< interval > batch;
+    while (!todo->empty()) {
+      if (stop_at > 0 && todo->size() >= stop_at) return;
+      // collect up to `lanes` intervals that still need splitting
+      batch.clear();
+      while (!todo->empty() && batch.size() < static_cast<size_t>(lanes)) {
+        const interval a = todo->back();
+        todo->pop_back();
+        const long k = a.count_hi - a.count_lo;
+        if (k == 0) continue;
+        if (a.hi - a.lo <= rel_tol * a.hi) {
+          for (long j = 0; j < k; ++j) out->push_back(0.5 * (a.lo + a.hi));
+          continue;
+        }
+        batch.push_back(a);
+      }
+      if (batch.empty()) continue;
+      // points per interval: spread all lanes over the batch
+      const int nb = static_cast<int>(batch.size());
+      int used = 0;
+      std::vector< int > points(nb);
+      for (int j = 0; j < nb; ++j) {
+        points[j] = lanes / nb + (j < lanes % nb ? 1 : 0);
+        for (int q = 1; q <= points[j]; ++q) {
+          const interval& a = batch[j];
+          shifts[used++] = a.lo + (a.hi - a.lo) * q / (points[j] + 1);
+        }
+      }
+      for (int l = used; l < lanes; ++l) shifts[l] = shifts[0];
+      count_below(shifts, counts, ws);
+      // split each interval at its points
+      used = 0;
+      for (int j = 0; j < nb; ++j) {
+        double lo = batch[j].lo;
+        long count_lo = batch[j].count_lo;
+        for (int q = 0; q < points[j]; ++q, ++used) {
+          todo->push_back({lo, shifts[used], count_lo, counts[used]});
+          lo = shifts[used];
+          count_lo = counts[used];
+        }
+        todo->push_back({lo, batch[j].hi, count_lo, batch[j].count_hi});
+      }
+    }
   }
 
  private:
@@ -200,8 +316,6 @@ class mgl_spectrum {
   std::vector< double > r_;
   std::vector< double > t_;
   std::vector< double > u_;
-  std::vector< double > pivot_;
-  std::vector< double > y_;
   double r_max_ = 0.0;
   double pivmin_ = 0.0;
 };

@@ -4,10 +4,17 @@
 \alias{laplacian_spectrum}
 \title{Laplacian spectrum statistics, from RPANDA}
 \usage{
-laplacian_spectrum(phy)
+laplacian_spectrum(phy, num_threads = getOption("treestats.num_threads", 1))
 }
 \arguments{
 \item{phy}{phy}
+
+\item{num_threads}{number of threads used to compute the eigenvalues of
+larger trees. Defaults to the option \code{treestats.num_threads}, or 1
+if that is not set, e.g. \code{options(treestats.num_threads = 4)}. It is
+limited to the number of cores of the machine, and to 2 during
+R CMD check (when \code{_R_CHECK_LIMIT_CORES_} is set). All threads have
+finished when the function returns.}
 }
 \value{
 list with five components: 1) eigenvalues the vector of eigen
@@ -34,8 +41,10 @@ inverse of the distance matrix of a tree is sparse plus a rank-one term
 (Bapat et al. 2005), so the number of eigenvalues below any value follows
 from one pass over the tree, and all eigenvalues are found by bisection.
 This takes O(N^2) time and O(N) memory, instead of O(N^3) time and
-O(N^2) memory. For trees with branches shorter than 1e-8 times the longest
-branch (including zero-length branches), the dense matrix is used.
+O(N^2) memory, and can use several threads. For small trees (fewer than
+600 nodes), where the dense matrix is faster, and for trees with branches
+shorter than 1e-8 times the longest branch (including zero-length
+branches), the dense matrix is used.
 }
 \references{
 Eric Lewitus, Helene Morlon, Characterizing and Comparing

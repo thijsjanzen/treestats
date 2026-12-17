@@ -50,8 +50,10 @@ test_that("wrong_object", {
 
 test_that("eigenvalues without the dense matrix", {
   dense_ev <- function(phy) {
-    sort(treestats:::get_eigen_values_arma_cpp(ape::reorder.phylo(phy)),
-         decreasing = TRUE)
+    sort(treestats:::get_eigen_values_arma_cpp(ape::reorder.phylo(phy)))
+  }
+  tree_ev <- function(phy, threads = 1) {
+    treestats:::get_eigen_values_tree_cpp(ape::reorder.phylo(phy), threads)
   }
   set.seed(7)
   for (i in 1:8) {
@@ -60,13 +62,31 @@ test_that("eigenvalues without the dense matrix", {
                   ape::rphylo(n = 60, birth = 1, death = 0.4, fossils = TRUE),
                   ape::rtree(50),
                   ape::di2multi(ape::rtree(50), tol = 0.1))
-    testthat::expect_equal(treestats::laplacian_spectrum(phy)$eigenvalues,
-                           dense_ev(phy))
+    testthat::expect_equal(tree_ev(phy), dense_ev(phy))
+    testthat::expect_equal(tree_ev(phy, threads = 2), tree_ev(phy))
   }
 
+  # larger trees use this method in laplacian_spectrum
+  phy <- ape::rphylo(n = 400, birth = 1, death = 0)
+  a1 <- treestats::laplacian_spectrum(phy, num_threads = 1)
+  a2 <- treestats::laplacian_spectrum(phy, num_threads = 2)
+  testthat::expect_equal(a1, a2)
+  testthat::expect_equal(sort(a1$eigenvalues), dense_ev(phy))
+
   # zero-length and very short branches: falls back to the dense matrix
-  phy <- ape::rtree(40)
   phy$edge.length[c(3, 10)] <- c(0, 1e-12)
-  testthat::expect_equal(treestats::laplacian_spectrum(phy)$eigenvalues,
+  testthat::expect_equal(sort(treestats::laplacian_spectrum(phy)$eigenvalues),
                          dense_ev(phy))
+})
+
+test_that("number of threads", {
+  testthat::expect_equal(treestats:::check_num_threads(3), 3L)
+  testthat::expect_error(treestats:::check_num_threads(0))
+  testthat::expect_error(treestats:::check_num_threads(1.5))
+  testthat::expect_error(treestats:::check_num_threads("a"))
+  old <- Sys.getenv("_R_CHECK_LIMIT_CORES_", NA)
+  Sys.setenv("_R_CHECK_LIMIT_CORES_" = "TRUE")
+  testthat::expect_equal(treestats:::check_num_threads(8), 2L)
+  if (is.na(old)) Sys.unsetenv("_R_CHECK_LIMIT_CORES_") else
+    Sys.setenv("_R_CHECK_LIMIT_CORES_" = old)
 })

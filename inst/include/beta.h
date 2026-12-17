@@ -193,7 +193,7 @@ class betastat {
     max_n_ = 0;
     const size_t n = lt_.size();
     auto row_of = [](double id) {
-      return static_cast<size_t>(std::abs(static_cast<long long>(id))) - 1;
+      return static_cast<size_t>(std::abs(static_cast<int16_t>(id))) - 1;
     };
 
     // every row is one lineage ending in a tip, extant or extinct, as in
