@@ -17,7 +17,7 @@ We have varied tree size from 10 to 1000 in logarithmicly appropriate
 steps, calculating statistics for 10 randomly generated Yule trees per
 tree size.
 
-![](https://github.com/thijsjanzen/treestats/blob/main/layout/Figure_S3.png?raw=true)
+![](https://raw.githubusercontent.com/thijsjanzen/treestats-scripts/speed/Figure_S3_S4/Figure_S3.png)
 
 Results show that for many statistics, treestats code provides a serious
 speed improvement over the old R code. Furthermore, scaling with tree
@@ -30,24 +30,25 @@ binary (for colless) or ultrametric (for the gamma statistic).
 
 ### Worst culprits
 
-There are three functions that require a considerably larger amount of
-time to be calculated on a tree of 1000 tips, compared to all other
-functions (see Figure below). These three functions rely on calculation
-of the Eigen values of a (Laplacian) matrix. Unfortunately, calculating
-Eigen values is a costly endeavour, and can not be further optimized
-in-house - we use the base Eigen functions for that already.
+The figure below shows the average computation time per statistic for a
+large-ish tree of 1000 tips. It shows that most statistics compute in
+well under 0.01 second (e.g. under 10 milliseconds), except for the
+Laplacian distance matrix statistics (e.g. spectrum analysis from
+RPANDA), which are now around 0.2 seconds.
 
-![](Speed_improvement_files/figure-html/unnamed-chunk-2-1.png)
+![](https://raw.githubusercontent.com/thijsjanzen/treestats-scripts/speed/Figure_S3_S4/Figure_speed.png)
 
 ### Speed improvement
 
-So how much does the speed improve for large trees? We see that for many
-statistics, the speed improvement is at least a factor 10, with for some
-statistics (mntd, mpd, psv) a speed improvement around four orders of
-magnitude. Currently, for many functions speed is limited by preliminary
-checks if the used tree is ultrametric and/or binary (if required), and
-code converting a phy object to C++ objects. Nevertheless, improvements
-are considerable and we hope that these improvements in calculation
-speed allow for a broader application of many summary statistics.
+Although that might seem much slower than the other statistics, this
+poses a huge improvement over previously existing code. Indeed, we see
+that for many statistics, the speed improvement is at least a factor 10,
+with for some statistics (mntd, mpd, psv) a speed improvement around
+four-five orders of magnitude. Currently, for many functions speed is
+limited by preliminary checks if the used tree is ultrametric and/or
+binary (if required), and code converting a phy object to C++ objects.
+Nevertheless, improvements are considerable and we hope that these
+improvements in calculation speed allow for a broader application of
+many summary statistics.
 
-![](https://github.com/thijsjanzen/treestats/blob/main/layout/Figure_S4.png?raw=true)
+![](https://raw.githubusercontent.com/thijsjanzen/treestats-scripts/speed/Figure_S3_S4/Figure_S4.png)
