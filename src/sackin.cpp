@@ -165,7 +165,10 @@ size_t pitchforks_cpp(const std::vector<int>& tree_edge) {
 }
 
 double calc_max_clade_basis_expected(size_t n) {
-  double expected = 4 * n * harmonic2(n - 1) - 13 * n / 2 + 4 + 2.0 / n;
+  // 13.0 / 2.0, not 13 / 2: n is an integer type, so 13 * n / 2 would
+  // round down for odd n
+  double expected = 4.0 * n * harmonic2(n - 1) - 13.0 * n / 2.0 + 4.0 +
+                    2.0 / n;
   return expected;
 }
 
