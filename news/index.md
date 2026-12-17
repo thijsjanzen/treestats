@@ -64,8 +64,6 @@ CRAN release: 2026-08-24
   statistics was adjusted accordingly: ILnumber, entropy_j,
   tot_internal_path, tot_path, max_width, max_del_width, max_depth,
   mw_over_md, phylogenetic_diversity, var_pair_dist and var_leaf_depth.
-  Furthermore, several statistics previously not available for
-  non-binary trees
 - Several statistics previously not available for non-binary trees were
   expanded to be applicable to non-binary trees as well (use at your own
   discretion, as normalization constants might not be applicable): b1,
