@@ -2,6 +2,8 @@
 
 ## Version 1.75.16
 
+CRAN release: 2026-12-17
+
 - beta_statistic: the COBYLA algorithm has been removed, as it
   occasionally stopped before reaching the optimum. The default is now
   “subplex”. The likelihood is now computed in double precision, the

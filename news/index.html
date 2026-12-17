@@ -38,11 +38,11 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/thijsjanzen/treestats/blob/develop/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/thijsjanzen/treestats/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.75.16" id="version-17516">Version 1.75.16<a class="anchor" aria-label="anchor" href="#version-17516"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.75.16" id="version-17516">Version 1.75.16<a class="anchor" aria-label="anchor" href="#version-17516"></a></h2><p class="text-muted">CRAN release: 2026-12-17</p>
 <ul><li>beta_statistic: the COBYLA algorithm has been removed, as it occasionally stopped before reaching the optimum. The default is now “subplex”. The likelihood is now computed in double precision, the optimizer no longer fails near the lower bound of beta = -2, and ltables with extinct lineages give the same result as the corresponding phylo object.</li>
 <li>beta_statistic and mntd are much faster for large trees.</li>
 <li>minmax_laplace: like minmax_adj, the minimum positive and maximum eigenvalues are found without building a matrix, for trees of any size and without needing RSpectra. The minimum is now also correct for trees with very short branches.</li>
