@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>tree_size • treestats</title>
+<title>Tree size and normalization • treestats</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="tree_size">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Tree size and normalization">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -37,7 +37,7 @@
     <li><a class="dropdown-item" href="../articles/Example_data.html">Example: data</a></li>
     <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../articles/Speed_improvement.html">Speed improvement</a></li>
-    <li><a class="dropdown-item" href="../articles/Tree_size.html">tree_size</a></li>
+    <li><a class="dropdown-item" href="../articles/Tree_size.html">Tree size and normalization</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -60,7 +60,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>tree_size</h1>
+      <h1>Tree size and normalization</h1>
                         <h4 data-toc-skip class="author">Thijs
 Janzen</h4>
             
@@ -72,322 +72,243 @@ Janzen</h4>
 
     
     
-<div class="section level3">
-<h3 id="tree-size">Tree Size<a class="anchor" aria-label="anchor" href="#tree-size"></a>
-</h3>
-<p>Most summary statistics for phylogenetic trees are sensitive to tree
-size. Fortunately, some statistics provde corrections for tree size,
-based on the expectation for the statistic under the Yule model. Let’s
-explore to what extent these corrections are effective, and to what
-extent the non-corrected statistics are influenced by tree size.</p>
-<div class="section level4">
-<h4 id="simulating-trees">Simulating trees<a class="anchor" aria-label="anchor" href="#simulating-trees"></a>
-</h4>
-<p>To simulate trees, we simulate trees under the Yule model, where we
-vary the size of the tree, and we also vary the crown age, in order to
-sample trees from a similar distribution. We keep the speciation rate
-constant. Alternatively, we could also keep crown age constant and vary
-the speciation rate.</p>
+<div class="section level2">
+<h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
+</h2>
+<p>Most summary statistics of phylogenetic trees depend on the size of
+the tree: a larger tree has, for example, more cherries and a larger
+Sackin index. When comparing trees of different sizes, such statistics
+partly measure tree size rather than tree shape. To correct for this,
+treestats offers two kinds of normalization for many statistics:</p>
+<ul>
+<li>
+<strong>Yule</strong>: the statistic is divided by its expected
+value under the Yule (pure-birth) model, for a tree of the same
+size;</li>
+<li>
+<strong>Tips</strong>: the statistic is divided by the number of
+tips.</li>
+</ul>
+<p>For the remaining statistics, no normalization is available. In this
+vignette we explore how well these corrections remove the effect of tree
+size: first on trees simulated under the Yule model, and then on trees
+simulated under a diversity-dependent model, for which the Yule-based
+corrections were not derived.</p>
+</div>
+<div class="section level2">
+<h2 id="approach">Approach<a class="anchor" aria-label="anchor" href="#approach"></a>
+</h2>
+<p>For a range of tree sizes, we simulate a number of trees per size,
+calculate all statistics for each tree with
+<code>calc_all_stats(normalize = TRUE)</code> (which applies the
+available normalization to each statistic), and summarise each statistic
+per tree size by its mean and its 2.5% and 97.5% quantiles.</p>
+<p>A statistic that is unaffected by tree size shows a flat line in the
+plots below; a statistic that still depends on tree size shows a
+trend.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">found_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">found_max</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">tree_size</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">tree_size</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span>  <span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">tree_sizes</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span>  <span class="co"># 10 to 500 tips</span></span>
+<span><span class="va">num_repl</span>    <span class="op">&lt;-</span> <span class="fl">30</span>   <span class="co"># trees per tree size</span></span>
+<span><span class="va">speciation</span>  <span class="op">&lt;-</span> <span class="fl">0.5</span>  <span class="co"># speciation rate, the same for all trees</span></span>
 <span></span>
-<span>  <span class="co"># more replicates for smaller trees:</span></span>
-<span>  <span class="va">num_repl</span> <span class="op">&lt;-</span> <span class="fl">30</span></span>
-<span>  <span class="va">speciation</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
-<span></span>
-<span>  <span class="co"># calculate the expected crown age for the relevant tree size:</span></span>
-<span>  <span class="va">max_t</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">speciation</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tree_size</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">num_repl</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">tree</span> <span class="op">&lt;-</span> <span class="fu">TreeSim</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/TreeSim/man/sim.bd.taxa.age.html" class="external-link">sim.bd.taxa.age</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">tree_size</span>,</span>
-<span>                                     numbsim <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>                                     lambda <span class="op">=</span> <span class="va">speciation</span>,</span>
-<span>                                     mu <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>                                     age <span class="op">=</span> <span class="va">max_t</span>,</span>
-<span>                                     mrca <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
-<span>    <span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fu">treestats</span><span class="fu">::</span><span class="fu"><a href="../reference/calc_all_stats.html">calc_all_stats</a></span><span class="op">(</span><span class="va">tree</span>, normalize <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># crown age at which a pure-birth tree is expected to have n tips</span></span>
+<span><span class="co"># (2 * exp(speciation * t) = n)</span></span>
+<span><span class="va">crown_age</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">n</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">speciation</span></span></code></pre></div>
+<p>The helper functions below simulate the trees, calculate and
+summarise the statistics, and plot the results.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Simulates num_repl trees for every tree size with simulate_tree(n), and</span></span>
+<span><span class="co"># returns one row per tree and statistic. Some statistics are not defined for</span></span>
+<span><span class="co"># very small trees (e.g. fewer than 4 tips); they are then NA, and the</span></span>
+<span><span class="co"># corresponding warnings are suppressed.</span></span>
+<span><span class="va">simulate_stats</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">simulate_tree</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">n</span> <span class="kw">in</span> <span class="va">tree_sizes</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">num_repl</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span></span>
+<span>        <span class="fu">treestats</span><span class="fu">::</span><span class="fu"><a href="../reference/calc_all_stats.html">calc_all_stats</a></span><span class="op">(</span><span class="fu">simulate_tree</span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, normalize <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="va">res</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>target_size <span class="op">=</span> <span class="va">n</span>,</span>
+<span>                                               statistic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">stats</span><span class="op">)</span>,</span>
+<span>                                               value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">stats</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">stats2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fl">2</span>, <span class="va">mean</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span></span>
-<span>  <span class="va">min_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fl">2</span>,</span>
-<span>                     <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">x</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>, <span class="fl">0.025</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">max_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fl">2</span>,</span>
-<span>                     <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">x</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>, <span class="fl">0.975</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Mean and 2.5% and 97.5% quantiles of every statistic per target tree size,</span></span>
+<span><span class="co"># together with the mean number of tips of the simulated trees and the type</span></span>
+<span><span class="co"># of normalization of the statistic</span></span>
+<span><span class="va">summarise_stats</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">stats</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">observed_size</span> <span class="op">&lt;-</span> <span class="va">stats</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">statistic</span> <span class="op">==</span> <span class="st">"number_of_lineages"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">group_by</span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">target_size</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">summarise</span><span class="op">(</span>tree_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">found</span>, <span class="va">stats2</span><span class="op">)</span></span>
-<span>  <span class="va">found_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">found_min</span>, <span class="va">min_stats</span><span class="op">)</span></span>
-<span>  <span class="va">found_max</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">found_max</span>, <span class="va">max_stats</span><span class="op">)</span></span>
+<span>  <span class="va">stats</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">statistic</span> <span class="op">!=</span> <span class="st">"number_of_lineages"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">group_by</span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">target_size</span>, <span class="va">.data</span><span class="op">$</span><span class="va">statistic</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">summarise</span><span class="op">(</span>mean  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">value</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>              lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">value</span>, <span class="fl">0.025</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>              upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">value</span>, <span class="fl">0.975</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>              .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">left_join</span><span class="op">(</span><span class="va">observed_size</span>, by <span class="op">=</span> <span class="st">"target_size"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">left_join</span><span class="op">(</span><span class="va">norm_info</span>, by <span class="op">=</span> <span class="st">"statistic"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># Statistic against tree size, for one type of normalization: the line shows</span></span>
+<span><span class="co"># the mean, the band the 2.5% - 97.5% quantiles</span></span>
+<span><span class="va">plot_normalization</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">summary</span>, <span class="va">normalization</span>, <span class="va">title</span>, <span class="va">ncol</span> <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">summary</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">Normalization</span> <span class="op">==</span> <span class="va">normalization</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">tree_size</span>, y <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">lower</span>, ymax <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">upper</span><span class="op">)</span>,</span>
+<span>                fill <span class="op">=</span> <span class="st">"purple"</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">geom_line</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"gold"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">geom_point</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">statistic</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="va">ncol</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">xlab</span><span class="op">(</span><span class="st">"Number of extant tips"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">ylab</span><span class="op">(</span><span class="st">"Statistic (mean and 95% interval)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">ggtitle</span><span class="op">(</span><span class="va">title</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<pre><code><span><span class="co">## 10 </span></span>
-<span><span class="co">## 16 </span></span>
-<span><span class="co">## 24 </span></span>
-<span><span class="co">## 37 </span></span>
-<span><span class="co">## 57 </span></span>
-<span><span class="co">## 88 </span></span>
-<span><span class="co">## 136 </span></span>
-<span><span class="co">## 210 </span></span>
-<span><span class="co">## 324 </span></span>
-<span><span class="co">## 500</span></span></code></pre>
+<p>The type of normalization of each statistic is listed in a table that
+accompanies the treestats paper:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu">as_tibble</span><span class="op">(</span><span class="va">found</span><span class="op">)</span></span>
-<span><span class="va">found_min</span> <span class="op">&lt;-</span> <span class="fu">as_tibble</span><span class="op">(</span><span class="va">found_min</span><span class="op">)</span></span>
-<span><span class="va">found_max</span> <span class="op">&lt;-</span> <span class="fu">as_tibble</span><span class="op">(</span><span class="va">found_max</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">norm_info</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.table</a></span><span class="op">(</span><span class="st">"https://raw.githubusercontent.com/thijsjanzen/treestats-scripts/main/datasets/families_2026.txt"</span>, <span class="co"># nolint</span></span>
+<span>                        header <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Statistic"</span>, <span class="st">"Normalization"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">norm_info</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"statistic"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">norm_info</span><span class="op">$</span><span class="va">Normalization</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## </span></span>
+<span><span class="co">## None Tips Yule </span></span>
+<span><span class="co">##   45   12   18</span></span></code></pre>
 </div>
-<div class="section level4">
-<h4 id="yule-trees">Yule trees<a class="anchor" aria-label="anchor" href="#yule-trees"></a>
-</h4>
-<p>Before plotting relationships, we collect information on the type of
-normalization applied to each statistic.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">norm_info</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.table</a></span><span class="op">(</span><span class="st">"https://raw.githubusercontent.com/thijsjanzen/treestats-scripts/main/datasets/families_2026.txt"</span>, header <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co"># nolint</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">norm_info</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">norm_info</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Statistic"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"statistic"</span></span>
-<span></span>
-<span><span class="va">found2</span> <span class="op">&lt;-</span> <span class="va">found</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/gather.html" class="external-link">gather</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"statistic"</span>, value <span class="op">=</span> <span class="st">"mean"</span>, <span class="op">-</span><span class="va">number_of_lineages</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">found_min2</span> <span class="op">&lt;-</span> <span class="va">found_min</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/gather.html" class="external-link">gather</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"statistic"</span>, value <span class="op">=</span> <span class="st">"min"</span>, <span class="op">-</span><span class="va">number_of_lineages</span><span class="op">)</span></span>
-<span><span class="va">found_max2</span> <span class="op">&lt;-</span> <span class="va">found_max</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/gather.html" class="external-link">gather</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"statistic"</span>, value <span class="op">=</span> <span class="st">"max"</span>, <span class="op">-</span><span class="va">number_of_lineages</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">found3</span> <span class="op">&lt;-</span> <span class="fu">left_join</span><span class="op">(</span><span class="va">found2</span>, <span class="va">norm_info</span>,</span>
-<span>                    by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">statistic</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">found3</span> <span class="op">&lt;-</span> <span class="fu">left_join</span><span class="op">(</span><span class="va">found3</span>, <span class="va">found_min2</span>,</span>
-<span>                    by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">statistic</span>, <span class="va">number_of_lineages</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">found3</span> <span class="op">&lt;-</span> <span class="fu">left_join</span><span class="op">(</span><span class="va">found3</span>, <span class="va">found_max2</span>,</span>
-<span>                    by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">statistic</span>, <span class="va">number_of_lineages</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Now, we can plot the relationship between tree size and the
-statistic:</p>
+<div class="section level2">
+<h2 id="yule-trees">Yule trees<a class="anchor" aria-label="anchor" href="#yule-trees"></a>
+</h2>
+<p>We simulate trees under the Yule model with TreeSim, conditioned on
+both the number of tips and the crown age, so that every tree has
+exactly the target size.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Normalization</span> <span class="op">==</span> <span class="st">"Yule"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">number_of_lineages</span>, y <span class="op">=</span> <span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">min</span>, ymax <span class="op">=</span> <span class="va">max</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"purple"</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_point</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"gold"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">statistic</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Extant tree size"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Statistics normalized by the Yule expectation"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Tree_size_files/figure-html/yule_plots-1.png" class="r-plt" alt="" width="1152"></p>
-<p>We see that variation in statistic values is reduced, but not
-zero.</p>
-</div>
-<div class="section level4">
-<h4 id="normalization-by-tree-size">Normalization by tree size<a class="anchor" aria-label="anchor" href="#normalization-by-tree-size"></a>
-</h4>
-<p>For some statistics, no expectations based on the Yule model are
-available, and instead, we can normalize by the number of tips. We then
-find:</p>
+<code class="sourceCode R"><span><span class="va">stats_yule</span> <span class="op">&lt;-</span> <span class="fu">simulate_stats</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">TreeSim</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/TreeSim/man/sim.bd.taxa.age.html" class="external-link">sim.bd.taxa.age</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">n</span>, numbsim <span class="op">=</span> <span class="fl">1</span>, lambda <span class="op">=</span> <span class="va">speciation</span>, mu <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                           age <span class="op">=</span> <span class="fu"><a href="../reference/crown_age.html">crown_age</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, mrca <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">summary_yule</span> <span class="op">&lt;-</span> <span class="fu">summarise_stats</span><span class="op">(</span><span class="va">stats_yule</span><span class="op">)</span></span></code></pre></div>
+<p>All statistics calculated by <code>calc_all_stats</code> should
+appear in the table with normalization types; statistics that do not are
+left out of the plots:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Normalization</span> <span class="op">==</span> <span class="st">"Tips"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">number_of_lineages</span>, y <span class="op">=</span> <span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">min</span>, ymax <span class="op">=</span> <span class="va">max</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"purple"</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_point</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"gold"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">statistic</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Extant tree size"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Statistics normalized by tree size"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Tree_size_files/figure-html/size_plots-1.png" class="r-plt" alt="" width="1152"></p>
-<p>Clearly, this is not perfect either.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">summary_yule</span><span class="op">$</span><span class="va">statistic</span><span class="op">)</span>, <span class="va">norm_info</span><span class="op">$</span><span class="va">statistic</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## character(0)</span></span></code></pre>
+<div class="section level3">
+<h3 id="normalized-by-the-yule-expectation">Normalized by the Yule expectation<a class="anchor" aria-label="anchor" href="#normalized-by-the-yule-expectation"></a>
+</h3>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">plot_normalization</span><span class="op">(</span><span class="va">summary_yule</span>, <span class="st">"Yule"</span>,</span>
+<span>                   <span class="st">"Yule trees: statistics normalized by the Yule expectation"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Tree_size_files/figure-html/yule_yule-1.png" class="r-plt" alt="" width="1152"></p>
+<p>Most of these statistics are close to flat: on Yule trees, the Yule
+normalization largely removes the effect of tree size. The spread around
+the mean (the purple band) does not disappear, and it is larger for
+small trees, for which statistics vary more between trees.</p>
 </div>
-<div class="section level4">
-<h4 id="no-normalization">No normalization<a class="anchor" aria-label="anchor" href="#no-normalization"></a>
-</h4>
-<p>Lastly, we have those statistics for which no normalization is
-available</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Normalization</span> <span class="op">==</span> <span class="st">"None"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">number_of_lineages</span>, y <span class="op">=</span> <span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">min</span>, ymax <span class="op">=</span> <span class="va">max</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"purple"</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_point</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"gold"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">statistic</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">7</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Extant tree size"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Statistics not normalized"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Tree_size_files/figure-html/no_norm-1.png" class="r-plt" alt="" width="1152"></p>
-<p>Here we now see clear patterns with tree size. This is worrying, as
-for some statistics, patterns might arise that are simply a side-effect
-of creating larger trees, rather than directly influencly the statistic
-of choice. Overall, it appears there are few statistics insensitive to
-tree size. When the Yule model correction is used, this tends to work
-when we are looking at trees of varying size that generated under the
-Yule model, but when the generating model is different, the correction
-no longer works. See the original treestats paper (Janzen &amp; Etienne
-2024) for a more thorough study on this.</p>
+<div class="section level3">
+<h3 id="normalized-by-the-number-of-tips">Normalized by the number of tips<a class="anchor" aria-label="anchor" href="#normalized-by-the-number-of-tips"></a>
+</h3>
+<p>For some statistics, no expectation under the Yule model is known,
+and the statistic is divided by the number of tips instead:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">plot_normalization</span><span class="op">(</span><span class="va">summary_yule</span>, <span class="st">"Tips"</span>,</span>
+<span>                   <span class="st">"Yule trees: statistics normalized by the number of tips"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Tree_size_files/figure-html/yule_tips-1.png" class="r-plt" alt="" width="1152"></p>
+<p>This correction is less effective: several of these statistics still
+change with tree size, because they do not grow linearly with the number
+of tips.</p>
+</div>
+<div class="section level3">
+<h3 id="not-normalized">Not normalized<a class="anchor" aria-label="anchor" href="#not-normalized"></a>
+</h3>
+<p>Finally, the statistics for which no normalization is available:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">plot_normalization</span><span class="op">(</span><span class="va">summary_yule</span>, <span class="st">"None"</span>,</span>
+<span>                   <span class="st">"Yule trees: statistics without normalization"</span>, ncol <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Tree_size_files/figure-html/yule_none-1.png" class="r-plt" alt="" width="1152"></p>
+<p>Many of these show clear trends with tree size. When comparing trees
+of different sizes with these statistics, differences may simply reflect
+the difference in tree size, rather than a difference in the process
+that generated the trees.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="normalization-on-non-yule-trees">Normalization on non-Yule trees<a class="anchor" aria-label="anchor" href="#normalization-on-non-yule-trees"></a>
+<h2 id="diversity-dependent-trees">Diversity-dependent trees<a class="anchor" aria-label="anchor" href="#diversity-dependent-trees"></a>
 </h2>
-<p>When trees are not simulated using Yule, but using another model,
-e.g. DDD, we see that results no longer hold up.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">found_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">found_max</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">tree_size</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">tree_size</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="co"># more replicates for smaller trees:</span></span>
-<span>  <span class="va">num_repl</span> <span class="op">&lt;-</span> <span class="fl">30</span></span>
-<span>  <span class="va">speciation</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
-<span></span>
-<span>  <span class="co"># calculate the expected crown age for the relevant tree size:</span></span>
-<span>  <span class="va">max_t</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">speciation</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tree_size</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">K</span> <span class="op">&lt;-</span> <span class="va">tree_size</span> <span class="op">*</span> <span class="fl">1.2</span></span>
-<span></span>
-<span>  <span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">num_repl</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">tree</span> <span class="op">&lt;-</span> <span class="fu">DDD</span><span class="fu">::</span><span class="fu"><a href="https://rsetienne.github.io/DDD/reference/dd_sim.html" class="external-link">dd_sim</a></span><span class="op">(</span>pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">speciation</span>, <span class="fl">0</span>, <span class="va">tree_size</span><span class="op">)</span>,</span>
-<span>                        age <span class="op">=</span> <span class="va">max_t</span>,</span>
-<span>                        ddmodel <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">tes</span></span>
-<span></span>
-<span>    <span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fu">treestats</span><span class="fu">::</span><span class="fu"><a href="../reference/calc_all_stats.html">calc_all_stats</a></span><span class="op">(</span><span class="va">tree</span>, normalize <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span>  <span class="va">stats2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fl">2</span>, <span class="va">mean</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">min_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fl">2</span>,</span>
-<span>                     <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">x</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>, <span class="fl">0.025</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">max_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">stats</span>, <span class="fl">2</span>,</span>
-<span>                     <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">x</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>, <span class="fl">0.975</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">stats2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">stats2</span><span class="op">)</span> <span class="op">==</span> <span class="st">"number_of_lineages"</span><span class="op">]</span>       <span class="op">&lt;-</span> <span class="va">tree_size</span></span>
-<span>  <span class="va">min_stats</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">min_stats</span><span class="op">)</span> <span class="op">==</span> <span class="st">"number_of_lineages"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">tree_size</span></span>
-<span>  <span class="va">max_stats</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">max_stats</span><span class="op">)</span> <span class="op">==</span> <span class="st">"number_of_lineages"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">tree_size</span></span>
-<span></span>
-<span>  <span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">found</span>, <span class="va">stats2</span><span class="op">)</span></span>
-<span>  <span class="va">found_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">found_min</span>, <span class="va">min_stats</span><span class="op">)</span></span>
-<span>  <span class="va">found_max</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">found_max</span>, <span class="va">max_stats</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<pre><code><span><span class="co">## 10</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in calc_beta_cpp(phy, upper_lim, algorithm, abs_tol, rel_tol): Trees</span></span>
-<span><span class="co">## with only two tips have undefined beta</span></span></code></pre>
-<pre><code><span><span class="co">## Balance of a tree with two tips is undefined</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in func(phylo, normalization = ifelse(normalize, norm_res[1],</span></span>
-<span><span class="co">## norm_res[2])): normalization not valid for trees of size 2</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span>
-<span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span>
-<span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span>
-<span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span>
-<span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span>
-<span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span></code></pre>
-<pre><code><span><span class="co">## 16</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in calc_beta_cpp(phy, upper_lim, algorithm, abs_tol, rel_tol): Trees</span></span>
-<span><span class="co">## with only two tips have undefined beta</span></span></code></pre>
-<pre><code><span><span class="co">## Balance of a tree with two tips is undefined</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in func(phylo, normalization = ifelse(normalize, norm_res[1],</span></span>
-<span><span class="co">## norm_res[2])): normalization not valid for trees of size 2</span></span></code></pre>
-<pre><code><span><span class="co">## 24</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span></code></pre>
-<pre><code><span><span class="co">## Warning in func(phylo): I statistic is only available for trees with at least 4</span></span>
-<span><span class="co">## tips.</span></span></code></pre>
-<pre><code><span><span class="co">## 37 </span></span>
-<span><span class="co">## 57 </span></span>
-<span><span class="co">## 88 </span></span>
-<span><span class="co">## 136 </span></span>
-<span><span class="co">## 210 </span></span>
-<span><span class="co">## 324 </span></span>
-<span><span class="co">## 500</span></span></code></pre>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu">as_tibble</span><span class="op">(</span><span class="va">found</span><span class="op">)</span></span>
-<span><span class="va">found_min</span> <span class="op">&lt;-</span> <span class="fu">as_tibble</span><span class="op">(</span><span class="va">found_min</span><span class="op">)</span></span>
-<span><span class="va">found_max</span> <span class="op">&lt;-</span> <span class="fu">as_tibble</span><span class="op">(</span><span class="va">found_max</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">found2</span> <span class="op">&lt;-</span> <span class="va">found</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/gather.html" class="external-link">gather</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"statistic"</span>, value <span class="op">=</span> <span class="st">"mean"</span>, <span class="op">-</span><span class="va">number_of_lineages</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">found_min2</span> <span class="op">&lt;-</span> <span class="va">found_min</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/gather.html" class="external-link">gather</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"statistic"</span>, value <span class="op">=</span> <span class="st">"min"</span>, <span class="op">-</span><span class="va">number_of_lineages</span><span class="op">)</span></span>
-<span><span class="va">found_max2</span> <span class="op">&lt;-</span> <span class="va">found_max</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/gather.html" class="external-link">gather</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"statistic"</span>, value <span class="op">=</span> <span class="st">"max"</span>, <span class="op">-</span><span class="va">number_of_lineages</span><span class="op">)</span></span>
-<span></span>
-<span></span>
-<span><span class="va">found3</span> <span class="op">&lt;-</span> <span class="fu">left_join</span><span class="op">(</span><span class="va">found2</span>, <span class="va">found_min2</span>,</span>
-<span>                    by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">statistic</span>, <span class="va">number_of_lineages</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">found3</span> <span class="op">&lt;-</span> <span class="fu">left_join</span><span class="op">(</span><span class="va">found3</span>, <span class="va">found_max2</span>,</span>
-<span>                    by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">statistic</span>, <span class="va">number_of_lineages</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">found3</span> <span class="op">&lt;-</span> <span class="fu">left_join</span><span class="op">(</span><span class="va">found3</span>, <span class="va">norm_info</span>,</span>
-<span>                    by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">statistic</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>And now we can plot things.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Normalization</span> <span class="op">==</span> <span class="st">"Yule"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">number_of_lineages</span>, y <span class="op">=</span> <span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">min</span>, ymax <span class="op">=</span> <span class="va">max</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"purple"</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_point</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"gold"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">statistic</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Extant tree size"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Statistics normalized by the Yule expectation"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning: Removed 21 rows containing missing values or values outside the scale range</span></span>
-<span><span class="co">## (`geom_point()`).</span></span></code></pre>
-<pre><code><span><span class="co">## Warning: Removed 21 rows containing missing values or values outside the scale range</span></span>
-<span><span class="co">## (`geom_line()`).</span></span></code></pre>
-<p><img src="Tree_size_files/figure-html/yule_plots_ddd-1.png" class="r-plt" alt="" width="1152"></p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Normalization</span> <span class="op">==</span> <span class="st">"Tips"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">number_of_lineages</span>, y <span class="op">=</span> <span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">min</span>, ymax <span class="op">=</span> <span class="va">max</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"purple"</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_point</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"gold"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">statistic</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Extant tree size"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Statistics normalized by tree size"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning: Removed 7 rows containing missing values or values outside the scale range</span></span>
-<span><span class="co">## (`geom_point()`).</span></span></code></pre>
-<pre><code><span><span class="co">## Warning: Removed 7 rows containing missing values or values outside the scale range</span></span>
-<span><span class="co">## (`geom_line()`).</span></span></code></pre>
-<p><img src="Tree_size_files/figure-html/yule_plots_ddd-2.png" class="r-plt" alt="" width="1152"></p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">found3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Normalization</span> <span class="op">==</span> <span class="st">"None"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">number_of_lineages</span>, y <span class="op">=</span> <span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">min</span>, ymax <span class="op">=</span> <span class="va">max</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"purple"</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_point</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span>col <span class="op">=</span> <span class="st">"gold"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">statistic</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">7</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Extant tree size"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Statistics not normalized"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning: Removed 18 rows containing missing values or values outside the scale range</span></span>
-<span><span class="co">## (`geom_point()`).</span></span></code></pre>
-<pre><code><span><span class="co">## Warning: Removed 18 rows containing missing values or values outside the scale range</span></span>
-<span><span class="co">## (`geom_line()`).</span></span></code></pre>
-<p><img src="Tree_size_files/figure-html/yule_plots_ddd-3.png" class="r-plt" alt="" width="1152"></p>
+<p>The Yule normalization uses the expected value of a statistic under
+the Yule model. Does it still work for trees generated by another
+process? To find out, we simulate trees under a diversity-dependent
+model with DDD, where the speciation rate declines linearly with the
+number of species (<code>ddmodel = 1</code>) and the carrying capacity K
+equals the target tree size. Because diversification slows down as the
+number of species approaches K, the trees are smaller than the target
+size, and their size varies between replicates; the x-axis therefore
+shows the mean number of tips of the simulated trees.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">stats_dd</span> <span class="op">&lt;-</span> <span class="fu">simulate_stats</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">DDD</span><span class="fu">::</span><span class="fu"><a href="https://rsetienne.github.io/DDD/reference/dd_sim.html" class="external-link">dd_sim</a></span><span class="op">(</span>pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">speciation</span>, <span class="fl">0</span>, <span class="va">n</span><span class="op">)</span>,   <span class="co"># speciation, extinction, K</span></span>
+<span>              age <span class="op">=</span> <span class="fu"><a href="../reference/crown_age.html">crown_age</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
+<span>              ddmodel <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">tes</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">summary_dd</span> <span class="op">&lt;-</span> <span class="fu">summarise_stats</span><span class="op">(</span><span class="va">stats_dd</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="normalized-by-the-yule-expectation-1">Normalized by the Yule expectation<a class="anchor" aria-label="anchor" href="#normalized-by-the-yule-expectation-1"></a>
+</h3>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">plot_normalization</span><span class="op">(</span><span class="va">summary_dd</span>, <span class="st">"Yule"</span>,</span>
+<span>                   <span class="st">"DD trees: statistics normalized by the Yule expectation"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Tree_size_files/figure-html/dd_yule-1.png" class="r-plt" alt="" width="1152"></p>
+<p>Perhaps surprisingly, most Yule-normalized statistics are still close
+to 1. This is expected: in this model the speciation rate changes over
+time, but at any moment all lineages have the same rate. Under such
+models the tree topology has the same distribution as under the Yule
+model, and only the branching times differ. All Yule-normalized
+statistics are based on the topology only, so their Yule expectation
+still applies. The correction would no longer hold for models in which
+lineages differ in their rates, for example when the speciation rate
+depends on a trait.</p>
+</div>
+<div class="section level3">
+<h3 id="normalized-by-the-number-of-tips-1">Normalized by the number of tips<a class="anchor" aria-label="anchor" href="#normalized-by-the-number-of-tips-1"></a>
+</h3>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">plot_normalization</span><span class="op">(</span><span class="va">summary_dd</span>, <span class="st">"Tips"</span>,</span>
+<span>                   <span class="st">"DD trees: statistics normalized by the number of tips"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Tree_size_files/figure-html/dd_tips-1.png" class="r-plt" alt="" width="1152"></p>
+</div>
+<div class="section level3">
+<h3 id="not-normalized-1">Not normalized<a class="anchor" aria-label="anchor" href="#not-normalized-1"></a>
+</h3>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">plot_normalization</span><span class="op">(</span><span class="va">summary_dd</span>, <span class="st">"None"</span>,</span>
+<span>                   <span class="st">"DD trees: statistics without normalization"</span>, ncol <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Tree_size_files/figure-html/dd_none-1.png" class="r-plt" alt="" width="1152"></p>
+<p>Here the diversity dependence does show up, in statistics based on
+branching times. The gamma statistic, for example, becomes increasingly
+negative for larger trees, reflecting the slowdown of diversification as
+the number of species approaches K.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
+</h2>
+<p>Few statistics are insensitive to tree size. The Yule normalization
+removes most of the effect of tree size from the topological statistics,
+both for Yule trees and for trees from models in which all lineages
+share the same rates, such as the diversity-dependent model used here.
+Normalizing by the number of tips is less effective, and statistics
+without normalization often depend strongly on tree size. When comparing
+trees of different sizes, it is therefore important to keep the effect
+of tree size in mind. See the treestats paper (Janzen &amp; Etienne
+2024) for a more thorough analysis.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
