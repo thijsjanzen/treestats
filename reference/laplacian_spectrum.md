@@ -11,9 +11,14 @@ a tree with n tips, there are at most \\N = 2n-1\\ nodes, and hence the
 modified graph Laplacian is represented by a \\N x N\\ matrix. Where
 RPANDA relies on the package igraph to calculate the modified graph
 Laplacian, the treestats package uses C++ to directly calculate the
-different entries in the matrix. This makes the treestats implementation
-slightly faster, although the bulk of computation occurs in estimating
-the eigen values, where RcppArmadillo generates a bit of speed up.
+different entries in the matrix. The eigenvalues are found without
+building the dense distance matrix: the inverse of the distance matrix
+of a tree is sparse plus a rank-one term (Bapat et al. 2005), so the
+number of eigenvalues below any value follows from one pass over the
+tree, and all eigenvalues are found by bisection. This takes O(N^2) time
+and O(N) memory, instead of O(N^3) time and O(N^2) memory. For trees
+with branches shorter than 1e-8 times the longest branch (including
+zero-length branches), the dense matrix is used.
 
 ## Usage
 
@@ -42,3 +47,6 @@ tree.
 Eric Lewitus, Helene Morlon, Characterizing and Comparing Phylogenies
 from their Laplacian Spectrum, Systematic Biology, Volume 65, Issue 3,
 May 2016, Pages 495–507, https://doi.org/10.1093/sysbio/syv116
+
+Bapat, R. B., Kirkland, S. J., and Neumann, M. "On distance matrices and
+Laplacians." Linear Algebra and its Applications 401 (2005): 193-209.
