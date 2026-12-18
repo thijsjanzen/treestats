@@ -18,8 +18,9 @@ Diameter
 The Diameter of a tree is defined as the maximum length of a
 shortest path. When taking branch lengths into account, this is equal to
 twice the crown age.
-When the tree is unrooted, we add 1 to the unweighted diameter, to reflect
-traversing the (virtual) root.
+For an unrooted tree, distances are measured on the tree as given, so the
+unweighted diameter can be 1 smaller than for the rooted version of the
+same tree.
 }
 \references{
 Chindelevitch, Leonid, et al. "Network science inspires novel

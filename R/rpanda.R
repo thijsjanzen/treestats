@@ -76,9 +76,6 @@ laplacian_spectrum <- function(phy,
   n <- length(phy$tip.label)
   m <- n - 1
   nm <- n + m
-  if (nm > 46340) { # sqrt(2^31 - 1) #nolint
-    stop("tree too big")
-  }
 
   dens_rpanda <- function(x,
                           bw = stats::bw.nrd0,
@@ -121,6 +118,11 @@ laplacian_spectrum <- function(phy,
   if (nm >= 600 && min(bl) > 1e-8 * max(bl)) {
     x <- get_eigen_values_tree_cpp(phy, check_num_threads(num_threads))
   } else {
+    # the dense matrix needs nm^2 entries
+    if (nm > 46340) { # sqrt(2^31 - 1) #nolint
+      stop("tree too big: branch lengths differ too much in size (more than ",
+           "1e8-fold) for the method for large trees")
+    }
     x <- get_eigen_values_arma_cpp(phy)
   }
   x <- sort(x, decreasing = TRUE)

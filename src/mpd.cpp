@@ -38,6 +38,14 @@ double calc_var_mpd_cpp(const Rcpp::List& phy) {
 }
 
 // [[Rcpp::export]]
+Rcpp::NumericVector calc_pair_dist_moments_cpp(const Rcpp::List& phy) {
+  auto edge = phy_to_edge(phy);
+  auto el   = phy_to_el(phy);
+  auto res = calc_pair_dist_moments(edge, el);
+  return Rcpp::NumericVector::create(res[0], res[1]);
+}
+
+// [[Rcpp::export]]
 double calc_mntd_general_cpp(const Rcpp::List& phy) {
   auto edge = phy_to_edge(phy);
   auto el   = phy_to_el(phy);

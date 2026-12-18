@@ -182,6 +182,88 @@ double calc_var_mpd_stat(
   return total_sum_sq / pairs - mean * mean;
 }
 
+// Mean and population variance of the distances between all pairs of tips,
+// for any tree (rooted or unrooted, polytomies allowed) and any order of the
+// edges, in O(n) time and memory. Per node v, we track the number of tips
+// below v (n), and the sum (s) and sum of squares (q) of the distances from
+// those tips to v. When a child subtree c is merged into v, every tip in c is
+// paired with every tip already collected at v, which adds
+// n_c * s_v + n_v * s_c to the sum of distances, and
+// n_c * q_v + n_v * q_c + 2 * s_v * s_c to the sum of squared distances
+// (with s_c, q_c measured from v).
+// Node ids are 1-based as in ape. Returns {mean, variance}; both are NaN for
+// fewer than two tips.
+inline std::array<double, 2> calc_pair_dist_moments(
+    const std::vector< std::array< size_t, 2 >>& edge,
+    const std::vector< double >& el) {
+  size_t max_node = 0;
+  for (const auto& e : edge) max_node = std::max({max_node, e[0], e[1]});
+
+  std::vector< std::vector< size_t > > child_edges(max_node + 1);
+  std::vector< char > is_child(max_node + 1, 0);
+  for (size_t i = 0; i < edge.size(); ++i) {
+    child_edges[edge[i][0]].push_back(i);
+    is_child[edge[i][1]] = 1;
+  }
+  size_t root = edge.empty() ? 0 : edge[0][0];
+  for (const auto& e : edge) {
+    if (!is_child[e[0]]) {
+      root = e[0];
+      break;
+    }
+  }
+
+  // nodes in pre-order (parents before children), independent of edge order
+  std::vector< size_t > order;
+  order.reserve(max_node);
+  std::vector< size_t > stack = {root};
+  while (!stack.empty()) {
+    auto v = stack.back();
+    stack.pop_back();
+    order.push_back(v);
+    for (auto ei : child_edges[v]) stack.push_back(edge[ei][1]);
+  }
+
+  std::vector< double > n(max_node + 1, 0.0);
+  std::vector< double > s(max_node + 1, 0.0);
+  std::vector< double > q(max_node + 1, 0.0);
+  double total_sum = 0.0;
+  double total_sum_sq = 0.0;
+
+  for (auto it = order.rbegin(); it != order.rend(); ++it) {
+    auto v = *it;
+    if (child_edges[v].empty()) {  // tip
+      n[v] = 1.0;
+      continue;
+    }
+    for (auto ei : child_edges[v]) {
+      auto c = edge[ei][1];
+      double len = el[ei];
+      double nc = n[c];
+      double sc = s[c] + nc * len;
+      double qc = q[c] + 2.0 * len * s[c] + nc * len * len;
+
+      total_sum += nc * s[v] + n[v] * sc;
+      total_sum_sq += nc * q[v] + n[v] * qc + 2.0 * s[v] * sc;
+
+      n[v] += nc;
+      s[v] += sc;
+      q[v] += qc;
+    }
+  }
+
+  double n_tips = n[root];
+  double pairs = n_tips * (n_tips - 1.0) / 2.0;
+  if (pairs <= 0.0) {
+    double nan = std::numeric_limits<double>::quiet_NaN();
+    return {nan, nan};
+  }
+  double mean = total_sum / pairs;
+  // E[d^2] - E[d]^2 can come out slightly below zero by rounding
+  double var = std::max(0.0, total_sum_sq / pairs - mean * mean);
+  return {mean, var};
+}
+
 // Mean nearest taxon distance for any rooted tree (ultrametric or not,
 // polytomies allowed), in O(n). Two passes over the tree:
 //   down[v]: distance from node v to the closest tip in its own subtree

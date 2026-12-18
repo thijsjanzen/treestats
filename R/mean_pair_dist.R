@@ -32,9 +32,8 @@ mean_pair_dist <- function(phy, normalization = "none") {
       mpd <- calc_mpd_cpp(as.vector(t(phy$edge)),
                           phy$edge.length)
     } else {
-      dist_mat <- ape::cophenetic.phylo(phy)
-      diag(dist_mat) <- NA
-      mpd <- mean(dist_mat, na.rm = TRUE)
+      # unrooted or non-binary trees
+      mpd <- calc_pair_dist_moments_cpp(phy)[[1]]
     }
     if (normalization == "tips" || normalization == TRUE) {
       n <- length(phy$tip.label)
