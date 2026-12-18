@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">treestats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.75.16</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.75.17</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,15 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/thijsjanzen/treestats/blob/1.75.16/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/thijsjanzen/treestats/blob/develop/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.75.17" id="version-17517">Version 1.75.17<a class="anchor" aria-label="anchor" href="#version-17517"></a></h2>
+<ul><li>diameter, wiener, max_closeness, mean_pair_dist, var_pair_dist and psv no longer build a distance matrix for unrooted or multifurcating trees. They now work for trees of any size (previously, memory ran out for trees with about 10000 tips, and ape refused trees with more than 23170 tips).</li>
+<li>laplacian_spectrum no longer stops for trees with more than 23170 tips; the limit now only applies to the dense matrix method, which is used for small trees or for trees with extremely short branches.</li>
+<li>diameter: the documentation now correctly describes unrooted trees.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.75.16" id="version-17516">Version 1.75.16<a class="anchor" aria-label="anchor" href="#version-17516"></a></h2><p class="text-muted">CRAN release: 2026-12-17</p>
 <ul><li>beta_statistic: the COBYLA algorithm has been removed, as it occasionally stopped before reaching the optimum. The default is now “subplex”. The likelihood is now computed in double precision, the optimizer no longer fails near the lower bound of beta = -2, and ltables with extinct lineages give the same result as the corresponding phylo object.</li>

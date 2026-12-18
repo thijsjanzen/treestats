@@ -1,5 +1,17 @@
 # Changelog
 
+## Version 1.75.17
+
+- diameter, wiener, max_closeness, mean_pair_dist, var_pair_dist and psv
+  no longer build a distance matrix for unrooted or multifurcating
+  trees. They now work for trees of any size (previously, memory ran out
+  for trees with about 10000 tips, and ape refused trees with more than
+  23170 tips).
+- laplacian_spectrum no longer stops for trees with more than 23170
+  tips; the limit now only applies to the dense matrix method, which is
+  used for small trees or for trees with extremely short branches.
+- diameter: the documentation now correctly describes unrooted trees.
+
 ## Version 1.75.16
 
 CRAN release: 2026-12-17
