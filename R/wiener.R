@@ -12,10 +12,10 @@
 #' J Math Chem 2, 267–277 (1988)
 #' @export
 wiener <- function(phy, normalization = FALSE, weight = TRUE) {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = FALSE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = FALSE)
 
   normalization <- check_normalization_key(normalization)
 

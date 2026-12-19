@@ -67,19 +67,21 @@ ultrametric_check_ltable <- function(phy, require_ultrametric) {
   }
 }
 
+#' Checks the input tree, and returns it with the edges in cladewise order
+#' @param phy phylo object or ltable
+#' @param require_binary,require_ultrametric,require_rooted which properties
+#' the tree needs to have
+#' @return the input; a phylo object is returned with its edges in cladewise
+#' order (parents before children), which the C++ code relies on. This costs
+#' nothing for trees that are already in cladewise order.
 #' @keywords internal
 check_tree <- function(phy,
                        require_binary = FALSE,
                        require_ultrametric = FALSE,
                        require_rooted = FALSE) {
 
-  # early exit
-  if (!require_binary &&
-      !require_ultrametric &&
-      !require_rooted) return()
-
-
   if (inherits(phy, "phylo")) {
+    phy <- ape::reorder.phylo(phy, "cladewise")
     binary_check(phy, require_binary)
     ultrametric_check(phy, require_ultrametric)
     rooted_check(phy, require_rooted)
@@ -88,6 +90,17 @@ check_tree <- function(phy,
     ultrametric_check_ltable(phy, require_ultrametric)
     binary_check_ltable(phy, require_binary)
   }
+  return(invisible(phy))
+}
+
+#' Returns a phylo object with its edges in cladewise order (parents before
+#' children), as the C++ code expects; other input is returned unchanged
+#' @param phy phylo object or ltable
+#' @return phy
+#' @keywords internal
+cladewise <- function(phy) {
+  if (inherits(phy, "phylo")) phy <- ape::reorder.phylo(phy, "cladewise")
+  return(phy)
 }
 
 #' @keywords internal

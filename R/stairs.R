@@ -18,10 +18,10 @@
 #' @export
 stairs <- function(input_obj,
                    normalization = "none") {
-  check_tree(input_obj,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  input_obj <- check_tree(input_obj,
+                          require_binary = TRUE,
+                          require_ultrametric = FALSE,
+                          require_rooted = TRUE)
   normalization <- check_normalization_key(normalization)
 
   if (inherits(input_obj, "matrix")) {
@@ -54,10 +54,10 @@ stairs <- function(input_obj,
 #' @export
 stairs2 <- function(input_obj,
                     normalization = "none") {
-  check_tree(input_obj,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  input_obj <- check_tree(input_obj,
+                          require_binary = TRUE,
+                          require_ultrametric = FALSE,
+                          require_rooted = TRUE)
   normalization <- check_normalization_key(normalization)
 
   if (inherits(input_obj, "matrix")) {

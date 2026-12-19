@@ -7,6 +7,13 @@ about 10000 tips, and ape refused trees with more than 23170 tips).
 limit now only applies to the dense matrix method, which is used for small
 trees or for trees with extremely short branches.
 - diameter: the documentation now correctly describes unrooted trees.
+- Fixed: for phylo objects whose edges were not in cladewise order (for
+example after ape::reorder.phylo(phy, "postorder")), several statistics gave
+wrong results, among which var_pair_dist, wiener, max_closeness, mntd,
+max_betweenness, crown_age, tree_height, pigot_rho, beta_statistic,
+branching_times and phylogenetic_diversity. Trees are now reordered to
+cladewise order first, which costs nothing for trees that are already in
+cladewise order.
 
 
 # Version 1.75.16

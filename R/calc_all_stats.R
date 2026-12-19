@@ -84,6 +84,8 @@
 #' @rawNamespace import(nloptr)
 #' @rawNamespace useDynLib(treestats)
 calc_all_stats <- function(phylo, normalize = FALSE) {
+  # reorder once, instead of in each statistic
+  phylo <- cladewise(phylo)
 
   stats <- list()
 

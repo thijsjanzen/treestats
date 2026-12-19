@@ -15,10 +15,10 @@
 #' @export
 j_one <- function(input_obj) {
 
-  check_tree(input_obj,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  input_obj <- check_tree(input_obj,
+                          require_binary = FALSE,
+                          require_ultrametric = FALSE,
+                          require_rooted = TRUE)
 
   if (inherits(input_obj, "matrix")) {
     return(calc_j_one_ltable_cpp(input_obj))

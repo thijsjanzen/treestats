@@ -19,10 +19,10 @@
 #' }
 gamma_statistic <- function(phy) {
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = TRUE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = TRUE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "phylo")) {
     return(calc_gamma_cpp(phy))

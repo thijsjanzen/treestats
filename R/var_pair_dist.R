@@ -10,10 +10,10 @@
 #' n(n - 1)/2) is returned, not the sample variance returned by stats::var().
 #' @export
 var_pair_dist <- function(phy) {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = FALSE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = FALSE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)

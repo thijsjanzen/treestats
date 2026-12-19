@@ -14,10 +14,10 @@
 diameter <- function(phy,
                      weight = FALSE) {
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = FALSE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = FALSE)
 
   if (inherits(phy, "matrix")) {
     diam_stat <- calc_diameter_ltable_cpp(phy, weight)

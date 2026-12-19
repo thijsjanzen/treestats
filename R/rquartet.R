@@ -12,10 +12,10 @@
 #' Mathematical Biology, 79(3):1105-1148, 2019. doi: 10.1007/s00285-019-01377-w.
 #' @export
 rquartet <- function(phy, normalization = "none") {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   normalization <- check_normalization_key(normalization)
 

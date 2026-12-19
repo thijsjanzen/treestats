@@ -9,10 +9,10 @@
 #' @export
 mntd <- function(phy) {
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = FALSE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = FALSE)
 
   if (inherits(phy, "matrix")) {
     if (sum(phy[, 4] != -1)) {

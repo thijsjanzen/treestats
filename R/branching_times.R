@@ -5,6 +5,7 @@
 #' \link[ape:branching.times]{ape::branching.times}.
 #' @export
 branching_times <- function(phy) {
+  phy <- cladewise(phy)
 
   if (inherits(phy, "matrix")) {
     return(branching_times_ltable_cpp(phy))

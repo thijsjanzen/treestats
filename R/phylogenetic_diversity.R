@@ -35,6 +35,7 @@ calc_phylogenetic_diversity <- function(phy, t, extinct_tol) {
 phylogenetic_diversity <- function(input_obj,
                                    t = 0,
                                    extinct_tol = NULL) {
+  input_obj <- cladewise(input_obj)
 
   if (inherits(input_obj, "matrix")) {
 

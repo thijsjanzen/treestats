@@ -16,10 +16,10 @@ max_clade_basis <- function(phy, normalization = "none") {
 
   normalization <- check_normalization_key(normalization)
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     return(calc_max_clade_basis_ltable_cpp(phy, normalization))
@@ -43,10 +43,10 @@ max_clade_basis <- function(phy, normalization = "none") {
 #' @export
 c_k_spectrum <- function(phy) {
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)

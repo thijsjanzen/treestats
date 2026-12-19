@@ -16,10 +16,10 @@
 #' @export
 inv_branch_dist <- function(phy, add_one = FALSE) {
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = TRUE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = TRUE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)

@@ -29,10 +29,10 @@
 #' of trees." Linear Algebra and its Applications 434.1 (2011): 81-88.
 #' @export
 minmax_adj <- function(phy, use_rspectra = TRUE, force_min = FALSE) {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = FALSE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = FALSE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)

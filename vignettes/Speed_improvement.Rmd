@@ -13,6 +13,9 @@ vignette: >
 knitr::opts_chunk$set(echo = FALSE)
 knitr::opts_chunk$set(fig.width = 6)
 knitr::opts_chunk$set(fig.height = 6)
+# the figures from treestats-scripts are linked rather than embedded: they
+# are large, and linking keeps the installed package small
+knitr::opts_chunk$set(out.extra = 'data-external="1"')
 speed_data <- read.csv("https://raw.githubusercontent.com/thijsjanzen/treestats-scripts/refs/heads/speed/Figure_S3_S4/timings.txt", header = TRUE)  # nolint
 
 ```

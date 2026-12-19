@@ -8,9 +8,9 @@
 #' tree shape statistics." PloS one 16.12 (2021): e0259877.
 #' @export
 double_cherries <- function(input_obj) {
-  check_tree(input_obj,
-             require_binary = FALSE,
-             require_ultrametric = FALSE)
+  input_obj <- check_tree(input_obj,
+                          require_binary = FALSE,
+                          require_ultrametric = FALSE)
 
   if (inherits(input_obj, "matrix")) {
     return(calc_double_cherries_ltable_cpp(input_obj))

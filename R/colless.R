@@ -20,10 +20,10 @@
 colless <- function(phy,
                     normalization = "none") {
   normalization <- check_normalization_key(normalization)
-  check_tree(phy,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = TRUE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     return(calc_colless_ltable_cpp(phy, normalization))
@@ -56,10 +56,10 @@ colless <- function(phy,
 #' ew_colless(unbalanced_tree) # should be higher
 ew_colless <- function(phy, normalization = "none") {
   normalization <- check_normalization_key(normalization)
-  check_tree(phy,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = TRUE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
   if (inherits(phy, "matrix")) {
     return(calc_eWcolless_ltable_cpp(phy, normalization))
   }
@@ -92,10 +92,10 @@ ew_colless <- function(phy, normalization = "none") {
 colless_corr <- function(phy,
                          normalization = "none") {
   normalization <- check_normalization_key(normalization)
-  check_tree(phy,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = TRUE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     return(calc_colless_corr_ltable_cpp(phy, normalization))
@@ -124,10 +124,10 @@ colless_corr <- function(phy,
 colless_quad <- function(phy,
                          normalization = "none") {
   normalization <- check_normalization_key(normalization)
-  check_tree(phy,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = TRUE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     return(calc_colless_quad_ltable_cpp(phy, normalization))
@@ -162,10 +162,10 @@ colless_like <- function(phy,
   f.size <- match.arg(f.size, c("ln", "exp"))
   dissim <- match.arg(dissim, c("mdm", "var", "sd"))
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, FALSE)

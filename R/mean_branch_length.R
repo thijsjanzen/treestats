@@ -5,10 +5,10 @@
 #' @export
 mean_branch_length <- function(phy) {
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     return(calc_mean_branch_length_ltable_cpp(phy))
@@ -27,10 +27,10 @@ mean_branch_length <- function(phy) {
 #' @return variance of branch lengths
 #' @export
 var_branch_length <- function(phy) {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
@@ -49,10 +49,10 @@ var_branch_length <- function(phy) {
 #' @return variance of internal branch lengths
 #' @export
 var_branch_length_int <- function(phy) {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
@@ -73,10 +73,10 @@ var_branch_length_int <- function(phy) {
 #' @return mean of internal branch lengths
 #' @export
 mean_branch_length_int <- function(phy) {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
@@ -97,10 +97,10 @@ mean_branch_length_int <- function(phy) {
 #' @return variance of external branch lengths
 #' @export
 var_branch_length_ext <- function(phy) {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
@@ -120,10 +120,10 @@ var_branch_length_ext <- function(phy) {
 #' @return mean of external branch lengths
 #' @export
 mean_branch_length_ext <- function(phy) {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)

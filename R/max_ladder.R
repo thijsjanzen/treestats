@@ -11,10 +11,10 @@
 #' @export
 max_ladder <- function(input_obj) { # nolint
 
-  check_tree(input_obj,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = FALSE)
+  input_obj <- check_tree(input_obj,
+                          require_binary = TRUE,
+                          require_ultrametric = FALSE,
+                          require_rooted = FALSE)
 
   if (inherits(input_obj, "matrix")) {
     input_obj <- treestats::l_to_phylo(input_obj, drop_extinct = FALSE)

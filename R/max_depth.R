@@ -12,10 +12,10 @@
 max_depth <- function(phy, normalization = "none") {
   normalization <- check_normalization_key(normalization)
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     max_d_stat <- calc_max_depth_ltable_cpp(phy)

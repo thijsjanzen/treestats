@@ -14,10 +14,10 @@
 #' arXiv:2610.40894.
 #' @export
 avg_vert_depth <- function(phy, normalization = "none") {
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
   normalization <- check_normalization_key(normalization)
 
   if (inherits(phy, "matrix")) {

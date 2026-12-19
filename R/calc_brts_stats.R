@@ -19,6 +19,8 @@
 #' }
 #'
 calc_brts_stats <- function(phylo) {
+  # reorder once, instead of in each statistic
+  phylo <- cladewise(phylo)
 
   stats <- list()
 

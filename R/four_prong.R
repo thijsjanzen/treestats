@@ -13,9 +13,9 @@
 #' Annals of Combinatorics 10 (2006): 129-146.
 #' @export
 four_prong <- function(input_obj) {
-  check_tree(input_obj,
-             require_binary = FALSE,
-             require_ultrametric = FALSE)
+  input_obj <- check_tree(input_obj,
+                          require_binary = FALSE,
+                          require_ultrametric = FALSE)
 
   if (inherits(input_obj, "matrix")) {
     return(calc_four_prong_ltable_cpp(input_obj))

@@ -22,6 +22,8 @@
 #' nLTT(simulated_tree, simulated_tree) # should be zero.
 nLTT <- function(phy, # nolint
                  ref_tree) {
+  phy <- cladewise(phy)
+  ref_tree <- cladewise(ref_tree)
 
   if (inherits(phy, "phylo")) {
     if (inherits(ref_tree, "matrix")) {
@@ -58,10 +60,10 @@ nLTT <- function(phy, # nolint
 #' @export
 nLTT_base <- function(phy) {  # nolint
 
-  check_tree(phy,
-             require_binary = FALSE,
-             require_ultrametric = TRUE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = FALSE,
+                    require_ultrametric = TRUE,
+                    require_rooted = TRUE)
 
   empty_tree <- ape::read.tree(text = "(1:4,2:4):0;")
   return(nLTT(phy, empty_tree))

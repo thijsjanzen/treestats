@@ -11,10 +11,10 @@
 #' @export
 cherries <- function(input_obj, normalization = "none") {
   normalization <- check_normalization_key(normalization)
-  check_tree(input_obj,
-             require_binary = FALSE,
-             require_ultrametric = FALSE,
-             require_rooted = FALSE)
+  input_obj <- check_tree(input_obj,
+                          require_binary = FALSE,
+                          require_ultrametric = FALSE,
+                          require_rooted = FALSE)
 
   num_cherries <- 0
 
@@ -66,10 +66,10 @@ cherries <- function(input_obj, normalization = "none") {
 #' @export
 modified_cherry_index <- function(phy) {
 
-  check_tree(phy,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = FALSE)
+  phy <- check_tree(phy,
+                    require_binary = TRUE,
+                    require_ultrametric = FALSE,
+                    require_rooted = FALSE)
   if (inherits(phy, "matrix")) {
     phy <- treestats::l_to_phylo(phy, drop_extinct = FALSE)
   }

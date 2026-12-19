@@ -38,10 +38,10 @@ beta_statistic <- function(phy,
                            algorithm = "subplex",
                            abs_tol = 1e-4,
                            rel_tol = 1e-6) {
-  check_tree(phy,
-             require_binary = TRUE,
-             require_ultrametric = FALSE,
-             require_rooted = TRUE)
+  phy <- check_tree(phy,
+                    require_binary = TRUE,
+                    require_ultrametric = FALSE,
+                    require_rooted = TRUE)
 
   if (inherits(phy, "matrix")) {
     beta_stat <- calc_beta_ltable_cpp(phy, upper_lim,
