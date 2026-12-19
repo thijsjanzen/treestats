@@ -208,7 +208,7 @@ ggplot() +
   ) +
   geom_text(data = ggdendro::label(ddata),
             aes(x = x, y = y, label = label, hjust = 0),
-            size = 10
+            size = 3.5
   ) +
   coord_flip() +
   ylim(1, -0.3) +
@@ -234,8 +234,8 @@ rownames(cor2) <- colnames(cor2)
 hm1 <- pheatmap::pheatmap(mat = cor2,
                           breaks = breakz,
                           clustering_method = "average",
-                          fontsize_col = 18,
-                          fontsize_row = 18)
+                          fontsize_col = 8,
+                          fontsize_row = 8)
 ```
 
 ![](Correlations_files/figure-html/heatmap,%20-1.png)
@@ -304,7 +304,7 @@ ggplot() +
   ) +
   geom_text(data = ggdendro::label(ddata),
             aes(x = x, y = y, label = label, hjust = 0),
-            size = 10
+            size = 3.5
   ) +
   coord_flip() +
   ylim(1, -0.3) +
@@ -330,8 +330,8 @@ rownames(cor2) <- colnames(cor2)
 hm1 <- pheatmap::pheatmap(mat = cor2,
                           breaks = breakz,
                           clustering_method = "average",
-                          fontsize_col = 18,
-                          fontsize_row = 18)
+                          fontsize_col = 8,
+                          fontsize_row = 8)
 ```
 
 ![](Correlations_files/figure-html/heatmap%20poly,%20-1.png)

@@ -64,7 +64,7 @@
                         <h4 data-toc-skip class="author">Thijs
 Janzen</h4>
             
-            <h4 data-toc-skip class="date">2026-12-18</h4>
+            <h4 data-toc-skip class="date">2026-12-19</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/thijsjanzen/treestats/blob/develop/vignettes/Correlations.Rmd" class="external-link"><code>vignettes/Correlations.Rmd</code></a></small>
       <div class="d-none name"><code>Correlations.Rmd</code></div>
@@ -263,7 +263,7 @@ reasonable, and avoids creating many small groups.</p>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_text</span><span class="op">(</span>data <span class="op">=</span> <span class="fu">ggdendro</span><span class="fu">::</span><span class="fu"><a href="https://andrie.github.io/ggdendro/reference/segment.html" class="external-link">label</a></span><span class="op">(</span><span class="va">ddata</span><span class="op">)</span>,</span>
 <span>            <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, label <span class="op">=</span> <span class="va">label</span>, hjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>            size <span class="op">=</span> <span class="fl">10</span></span>
+<span>            size <span class="op">=</span> <span class="fl">3.5</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_flip</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ylim</span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
@@ -274,7 +274,7 @@ reasonable, and avoids creating many small groups.</p>
 <span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"1 - abs(correlation)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">""</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"On Binary Trees"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Correlations_files/figure-html/plot_dendrogram-1.png" class="r-plt" alt="" width="2400"></p>
+<p><img src="Correlations_files/figure-html/plot_dendrogram-1.png" class="r-plt" alt="" width="1152"></p>
 <p>Or as a heatmap, where red colors indicate positive correlations and
 blue colors indicate negative correlations.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
@@ -284,9 +284,9 @@ blue colors indicate negative correlations.</p>
 <span><span class="va">hm1</span> <span class="op">&lt;-</span> <span class="fu">pheatmap</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pheatmap/man/pheatmap.html" class="external-link">pheatmap</a></span><span class="op">(</span>mat <span class="op">=</span> <span class="va">cor2</span>,</span>
 <span>                          breaks <span class="op">=</span> <span class="va">breakz</span>,</span>
 <span>                          clustering_method <span class="op">=</span> <span class="st">"average"</span>,</span>
-<span>                          fontsize_col <span class="op">=</span> <span class="fl">18</span>,</span>
-<span>                          fontsize_row <span class="op">=</span> <span class="fl">18</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Correlations_files/figure-html/heatmap,%20-1.png" class="r-plt" alt="" width="2400"></p>
+<span>                          fontsize_col <span class="op">=</span> <span class="fl">8</span>,</span>
+<span>                          fontsize_row <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Correlations_files/figure-html/heatmap,%20-1.png" class="r-plt" alt="" width="1152"></p>
 </div>
 <div class="section level2">
 <h2 id="polytomies">Polytomies<a class="anchor" aria-label="anchor" href="#polytomies"></a>
@@ -351,7 +351,7 @@ reasonable, and avoids creating many small groups.</p>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_text</span><span class="op">(</span>data <span class="op">=</span> <span class="fu">ggdendro</span><span class="fu">::</span><span class="fu"><a href="https://andrie.github.io/ggdendro/reference/segment.html" class="external-link">label</a></span><span class="op">(</span><span class="va">ddata</span><span class="op">)</span>,</span>
 <span>            <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, label <span class="op">=</span> <span class="va">label</span>, hjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>            size <span class="op">=</span> <span class="fl">10</span></span>
+<span>            size <span class="op">=</span> <span class="fl">3.5</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_flip</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ylim</span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
@@ -362,7 +362,7 @@ reasonable, and avoids creating many small groups.</p>
 <span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"1 - abs(correlation)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">""</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"On Trees with Polytomies"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Correlations_files/figure-html/plot_dendrogram_poly-1.png" class="r-plt" alt="" width="2400"></p>
+<p><img src="Correlations_files/figure-html/plot_dendrogram_poly-1.png" class="r-plt" alt="" width="1152"></p>
 <p>Or as a heatmap, where red colors indicate positive correlations and
 blue colors indicate negative correlations.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -372,9 +372,9 @@ blue colors indicate negative correlations.</p>
 <span><span class="va">hm1</span> <span class="op">&lt;-</span> <span class="fu">pheatmap</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pheatmap/man/pheatmap.html" class="external-link">pheatmap</a></span><span class="op">(</span>mat <span class="op">=</span> <span class="va">cor2</span>,</span>
 <span>                          breaks <span class="op">=</span> <span class="va">breakz</span>,</span>
 <span>                          clustering_method <span class="op">=</span> <span class="st">"average"</span>,</span>
-<span>                          fontsize_col <span class="op">=</span> <span class="fl">18</span>,</span>
-<span>                          fontsize_row <span class="op">=</span> <span class="fl">18</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Correlations_files/figure-html/heatmap%20poly,%20-1.png" class="r-plt" alt="" width="2400"></p>
+<span>                          fontsize_col <span class="op">=</span> <span class="fl">8</span>,</span>
+<span>                          fontsize_row <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Correlations_files/figure-html/heatmap%20poly,%20-1.png" class="r-plt" alt="" width="1152"></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
