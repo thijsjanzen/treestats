@@ -132,11 +132,60 @@ void prepare_brts_for_nltt(std::vector<double>& brts) {
   brts.push_back(0.0);
 }
 
+// Branching times measured back from the tip farthest from the root (the
+// present), independent of the order of the edges. For ultrametric trees, and
+// for trees in which the extant tips are the farthest from the root, this is
+// identical to branching_times_cpp. For other trees, branching_times_cpp
+// measures from an arbitrary tip (as ape::branching.times does), which can
+// make branching times negative.
+std::vector< double > branching_times_from_present(const Rcpp::List& phy) {
+  check_edge_lengths(phy);
+  auto edge = phy_to_edge(phy);
+  auto el   = phy_to_el(phy);
+
+  size_t max_node = 0;
+  for (const auto& e : edge) max_node = std::max({max_node, e[0], e[1]});
+
+  std::vector< std::vector< size_t > > child_edges(max_node + 1);
+  std::vector< char > is_child(max_node + 1, 0);
+  for (size_t i = 0; i < edge.size(); ++i) {
+    child_edges[edge[i][0]].push_back(i);
+    is_child[edge[i][1]] = 1;
+  }
+  size_t root = edge[0][0];
+  for (const auto& e : edge) {
+    if (!is_child[e[0]]) {
+      root = e[0];
+      break;
+    }
+  }
+
+  // distance from the root, parents before children
+  std::vector< double > depth(max_node + 1, 0.0);
+  std::vector< size_t > stack = {root};
+  double present = 0.0;
+  while (!stack.empty()) {
+    auto v = stack.back();
+    stack.pop_back();
+    if (child_edges[v].empty()) present = std::max(present, depth[v]);
+    for (auto ei : child_edges[v]) {
+      depth[edge[ei][1]] = depth[v] + el[ei];
+      stack.push_back(edge[ei][1]);
+    }
+  }
+
+  std::vector< double > brts;
+  for (size_t v = 1; v <= max_node; ++v) {
+    if (!child_edges[v].empty()) brts.push_back(present - depth[v]);
+  }
+  return brts;
+}
+
 // [[Rcpp::export]]
 double calc_nltt_cpp(const Rcpp::List& phy1,
                      const Rcpp::List& phy2) {
-  std::vector<double> brts_one = branching_times_cpp(phy1);
-  std::vector<double> brts_two = branching_times_cpp(phy2);
+  std::vector<double> brts_one = branching_times_from_present(phy1);
+  std::vector<double> brts_two = branching_times_from_present(phy2);
   prepare_brts_for_nltt(brts_one);
   prepare_brts_for_nltt(brts_two);
   auto nltt = calc_nltt(brts_one, brts_two);

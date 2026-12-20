@@ -65,3 +65,25 @@ test_that("wrong_object", {
 test_that("wrong_object", {
   test_abuse(treestats::nLTT_base)
 })
+
+test_that("non-ultrametric trees", {
+  # nLTT only depends on the node times, measured back from the tip farthest
+  # from the root. Extending all tip branches to that tip gives an ultrametric
+  # tree with the same node times, and so the same nLTT.
+  set.seed(42)
+  ref_tree <- ape::rphylo(n = 20, birth = 1, death = 0)
+  for (r in 1:10) {
+    focal_tree <- ape::rtree(30)
+    depth <- ape::node.depth.edgelength(focal_tree)
+    is_tip <- focal_tree$edge[, 2] <= ape::Ntip(focal_tree)
+    extended_tree <- focal_tree
+    extended_tree$edge.length[is_tip] <- focal_tree$edge.length[is_tip] +
+      max(depth) - depth[focal_tree$edge[is_tip, 2]]
+    testthat::expect_true(ape::is.ultrametric(extended_tree))
+    for (o in c("cladewise", "postorder", "pruningwise")) {
+      testthat::expect_equal(
+        treestats::nLTT(ape::reorder.phylo(focal_tree, o), ref_tree),
+        treestats::nLTT(extended_tree, ref_tree))
+    }
+  }
+})

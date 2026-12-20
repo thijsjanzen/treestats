@@ -62,8 +62,12 @@ double calc_nltt_from_data(const std::vector<double>& b1,
   double nltt = 0.f;
   for (size_t k = 1; k < all_b.size(); ++k) {
     double tim = all_b[k];
-    auto index1 = get_index(b1, tim);
-    auto index2 = get_index(b2, tim);
+    // b1 has one more entry than n1 (the closing time point); never read
+    // beyond the end of n1 or n2
+    auto index1 = std::min(static_cast<size_t>(get_index(b1, tim)),
+                           n1.size() - 1);
+    auto index2 = std::min(static_cast<size_t>(get_index(b2, tim)),
+                           n2.size() - 1);
 
     auto num_lin1 = n1[index1];
     auto num_lin2 = n2[index2];
