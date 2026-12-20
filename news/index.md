@@ -18,6 +18,11 @@
   pigot_rho, beta_statistic, branching_times and phylogenetic_diversity.
   Trees are now reordered to cladewise order first, which costs nothing
   for trees that are already in cladewise order.
+- Fixed: nLTT on phylo objects with tips at different heights read
+  beyond the end of a vector, which gave arbitrary results (seen on
+  Windows). Node times are now measured back from the tip farthest from
+  the root; results for ultrametric trees and for trees with extinct
+  lineages are unchanged.
 
 ## Version 1.75.16
 

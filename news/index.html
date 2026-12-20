@@ -47,6 +47,7 @@
 <li>laplacian_spectrum no longer stops for trees with more than 23170 tips; the limit now only applies to the dense matrix method, which is used for small trees or for trees with extremely short branches.</li>
 <li>diameter: the documentation now correctly describes unrooted trees.</li>
 <li>Fixed: for phylo objects whose edges were not in cladewise order (for example after ape::reorder.phylo(phy, “postorder”)), several statistics gave wrong results, among which var_pair_dist, wiener, max_closeness, mntd, max_betweenness, crown_age, tree_height, pigot_rho, beta_statistic, branching_times and phylogenetic_diversity. Trees are now reordered to cladewise order first, which costs nothing for trees that are already in cladewise order.</li>
+<li>Fixed: nLTT on phylo objects with tips at different heights read beyond the end of a vector, which gave arbitrary results (seen on Windows). Node times are now measured back from the tip farthest from the root; results for ultrametric trees and for trees with extinct lineages are unchanged.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.75.16" id="version-17516">Version 1.75.16<a class="anchor" aria-label="anchor" href="#version-17516"></a></h2><p class="text-muted">CRAN release: 2026-12-17</p>
